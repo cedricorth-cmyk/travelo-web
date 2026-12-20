@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Urlaubsecken</title>
-<meta name="claude:search" content="Interaktiver Urlaubsplaner. Man wählt ein Land, sieht die schönsten Regionen und weitere Ecken, kann eigene Orte ergänzen und eine Merkliste anlegen. Optional fragt die Seite Claude per Websuche nach aktuellen Flügen und Hotels. Gestaltet wie ein Reisemagazin, auch Reiseführer oder Reiseinspiration genannt.">
+<meta name="claude:search" content="Interaktiver Reisefinder mit Empfehlungen: Man wählt Reisezeit, Kontinent, Interessen und Budget und bekommt passende Regionen, eine Überraschung und einen Reisevorschlag. Dazu eine Bibliothek mit Ländern, Weltkarte, Merkliste und Routen. Optional sucht Claude aktuelle Angebote, Flüge und Hotels. Gestaltet wie ein Reisemagazin, auch Urlaubsplaner oder Reiseinspiration genannt.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
@@ -143,21 +143,99 @@ aside li button{border:0;background:none;cursor:pointer;color:var(--muted)}
 .note{font-size:.85rem;color:var(--muted);margin-top:10px}
 footer{padding:0 0 40px;color:var(--muted);font-size:.85rem}
 @media (prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-2px)}}
+.modes{margin:4px 0 16px}
+.modes button{padding:9px 22px;font-weight:600}
+.wizard{padding:18px;margin-bottom:20px}
+.wizard h2{font-size:1.5rem}
+.lead{color:var(--muted);margin:4px 0 14px;max-width:60ch}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.wgrid label{font-size:.85rem;font-weight:600;display:flex;flex-direction:column;gap:4px}
+.wgrid select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-weight:400}
+fieldset{border:0;padding:0;margin:0 0 14px;min-width:0}
+legend{padding:0;margin-bottom:6px;font-size:.85rem;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.why{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.why span{font-size:.78rem;font-weight:600;background:var(--sea-soft);color:var(--sea);border-radius:999px;padding:2px 9px}
+.why span.tag{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:500}
+.card .art .cont{font:600 .8rem var(--f-body);letter-spacing:.04em;text-transform:uppercase;bottom:10px}
+.bigcard{border-color:var(--sun);border-width:2px}
+#d-surprisebox,#d-tripbox{margin-bottom:20px}
+#d-surprisebox h2,#d-tripbox h2{font-size:1.4rem;margin-bottom:8px}
+#d-tripbox .body{padding:16px}
+.results h2,.shelf h2{font-size:1.4rem;margin-bottom:4px}
+.results .grid{margin-top:10px}
+.shelf{margin-top:28px}
+.shelf .sub{margin:0 0 10px;color:var(--muted)}
+.shelfhead{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:flex-end;margin-bottom:10px}
+.shelfhead .sub{margin:0}
+.shelfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.mini h3{font-size:1.05rem}
+.offers{margin:28px 0 0}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>Urlaubsecken</h1>
-    <p>Such dir ein Land aus, schau dir die schönsten Regionen an und sammle weitere Ecken. Flüge und Hotels holt sich die Seite auf Wunsch live über Claude.</p>
+    <p>Sag, worauf du Lust hast, und lass dir Reiseziele vorschlagen. Oder stöbere in der Bibliothek mit Ländern, Karte und eigener Route.</p>
   </header>
+  <div class="seg modes" role="group" aria-label="Bereich">
+    <button type="button" id="t-disc" aria-pressed="true">Entdecken</button>
+    <button type="button" id="t-lib" aria-pressed="false">Bibliothek</button>
+  </div>
+  <div class="layout">
+    <main>
+      <div id="discover">
+        <section class="wizard card" aria-labelledby="dh">
+          <h2 id="dh">Was hast du vor?</h2>
+          <p class="lead">Sag grob, worauf du Lust hast. Die Seite macht dir Vorschläge, du musst nichts nachschlagen.</p>
+          <div class="wgrid">
+            <label for="d-when">Wann?<select id="d-when"></select></label>
+            <label for="d-dur">Wie lange?<select id="d-dur"></select></label>
+            <label for="d-budget">Budget vor Ort<select id="d-budget"></select></label>
+            <label for="d-dist">Anreise<select id="d-dist"></select></label>
+          </div>
+          <fieldset><legend>Wohin?</legend><div class="chips" id="d-cont"></div></fieldset>
+          <fieldset><legend>Was willst du erleben?</legend><div class="chips" id="d-types"></div></fieldset>
+          <div class="row">
+            <button class="btn primary" id="d-surprise" type="button">Überrasch mich</button>
+            <button class="btn" id="d-plan" type="button">Reise für mich zusammenstellen</button>
+            <button class="btn" id="d-reset" type="button">Zurücksetzen</button>
+          </div>
+        </section>
+        <section id="d-surprisebox" hidden></section>
+        <section id="d-tripbox" class="card" hidden></section>
+        <section class="results">
+          <h2 id="d-reshead">Das passt zu dir</h2>
+          <div class="grid" id="d-results"></div>
+        </section>
+        <section class="live offers" aria-labelledby="oh">
+          <h2 id="oh">Aktuelle Angebote</h2>
+          <p>Claude sucht im Web nach aktuellen Flug-, Hotel- und Pauschalangeboten für deine Vorschläge. <span id="d-offerhint"></span></p>
+          <div class="fields">
+            <label for="d-from">Abflug ab
+              <input id="d-from" value="Frankfurt">
+            </label>
+          </div>
+          <div class="row">
+            <button class="btn primary" id="d-offers" type="button" disabled>Angebote suchen</button>
+            <a class="btn" href="https://www.google.com/travel/explore" target="_blank" rel="noopener">Google Flights Entdecken</a>
+            <a class="btn" href="https://www.kayak.de/explore" target="_blank" rel="noopener">Kayak Entdecken</a>
+            <a class="btn" href="https://www.urlaubspiraten.de/" target="_blank" rel="noopener">Urlaubspiraten</a>
+          </div>
+          <div class="answer" id="d-offerans" aria-live="polite"></div>
+          <ul class="src" id="d-offersrc"></ul>
+          <p class="note" id="d-offerinfo"></p>
+          <p class="note" id="d-offernote"></p>
+        </section>
+        <div id="d-shelves"></div>
+      </div>
+      <div id="library" hidden>
   <div class="tools">
     <input id="q" type="search" placeholder="Land, Region oder Ecke suchen" aria-label="Suche nach Land, Region oder Ecke">
     <select id="m" aria-label="Reisemonat"><option value="">Jeder Monat</option></select>
   </div>
   <nav class="countries" id="countries" aria-label="Länder"></nav>
-  <div class="layout">
-    <main>
       <div class="intro"><h2 id="cname"></h2><p id="cdesc"></p></div>
       <div class="seg" role="group" aria-label="Ansicht">
         <button type="button" id="v-list" aria-pressed="true">Liste</button>
@@ -186,6 +264,7 @@ footer{padding:0 0 40px;color:var(--muted);font-size:.85rem}
           <button class="btn primary" type="submit">Ecke hinzufügen</button>
         </form>
       </section>
+      </div>
     </main>
     <aside aria-label="Merkliste">
       <h2>Merkliste</h2>
@@ -250,7 +329,7 @@ const DATA = [
  {id:"it",name:"Italien",hue:12,desc:"Kunststädte, Küsten und Berge auf kurzer Strecke. Im Frühsommer und Frühherbst am angenehmsten.",
   regions:[
    {n:"Toskana",t:"Mai–Juni, Sept–Okt",d:"Zypressenhügel, Val d’Orcia, Weingüter und Städte wie Siena und Lucca."},
-   {n:"Südtirol und Dolomiten",t:"Juni–Sept",d:"Wandern unter Felsgiganten, Almen, Seiser Alm und Tre Cime."},
+   {n:"Südtirol und Dolomiten",t:"Juni–Sept, Skisaison Dez–März",d:"Wandern unter Felsgiganten, Almen, Seiser Alm und Tre Cime."},
    {n:"Amalfiküste",t:"Mai–Juni, Sept",d:"Steilküste mit Zitronenterrassen, Positano, Ravello und Capri vor der Tür."},
    {n:"Sizilien",t:"April–Juni, Sept–Okt",d:"Barockstädte, Ätna, griechische Tempel und sehr gutes Essen."}],
   more:[["Salento (Apulien)","Weiße Dörfer, türkises Wasser, Lecce"],["Gardasee Nordufer","Berge direkt am Wasser, Riva und Limone"],["Aostatal","Burgen und 4000er, wenig Massentourismus"],["Cilento","Wilde Küste südlich von Neapel, Paestum"],["Ostsardinien","Golf von Orosei, Cala Goloritzé"]]},
@@ -298,17 +377,17 @@ const DATA = [
   more:[["Nakasendo, Kiso-Tal","Alte Poststraße durch Holzdörfer"],["Shimanami Kaido","Radroute über Inseln"],["Kanazawa","Gärten und Samurai-Viertel"],["Kōyasan","Übernachtung im Tempel"],["Miyakojima, Okinawa","Karibikblaue Strände"]]},
  {id:"is",name:"Island",hue:200,desc:"Vulkane, Wasserfälle und Gletscher. Ringstraße in 7 bis 10 Tagen, Mietwagen empfohlen.",
   regions:[
-   {n:"Südküste",t:"Mai–Sept",d:"Seljalandsfoss, Skógafoss, Reynisfjara und Jökulsárlón."},
+   {n:"Südküste",t:"Mai–Sept, Nordlicht Okt–März",d:"Seljalandsfoss, Skógafoss, Reynisfjara und Jökulsárlón."},
    {n:"Snæfellsnes",t:"Mai–Sept",d:"Gletscher, Lavafelder und Kirkjufell, gut als Kurztrip."},
    {n:"Westfjorde",t:"Juni–Aug",d:"Abgelegen, mit Vogelfelsen und Dynjandi-Wasserfall."},
-   {n:"Nordisland",t:"Juni–Sept",d:"Mývatn, Goðafoss und Walbeobachtung bei Húsavík."}],
+   {n:"Nordisland",t:"Juni–Sept, Nordlicht Okt–März",d:"Mývatn, Goðafoss und Walbeobachtung bei Húsavík."}],
   more:[["Landmannalaugar","Bunte Rhyolithberge, Highlands"],["Ostfjorde","Ruhige Dörfer zwischen Fjorden"],["Westmännerinseln","Papageitaucher und Vulkan"],["Þórsmörk","Tal zwischen drei Gletschern"],["Askja","Kratersee in den Highlands"]]},
  {id:"fr",name:"Frankreich",hue:265,desc:"Von Lavendel bis Atlantikküste. Mit dem Auto oder Zug gut zu verbinden, abseits der Hauptsaison entspannt.",
   regions:[
    {n:"Provence",t:"Mai–Juni, Sept",d:"Lavendelfelder, Luberon-Dörfer, Gorges du Verdon und Märkte."},
    {n:"Bretagne",t:"Mai–Sept",d:"Rosa Granitküste, Austern in Cancale, Leuchttürme und Radwege."},
    {n:"Korsika",t:"Mai–Juni, Sept",d:"Gebirge und Strände, Calanche von Piana und der GR20."},
-   {n:"Elsass und Vogesen",t:"Mai–Okt",d:"Fachwerkdörfer, Weinstraße, Colmar und Wanderungen auf den Kämmen."}],
+   {n:"Elsass und Vogesen",t:"Mai–Okt, Weihnachtsmärkte Dez",d:"Fachwerkdörfer, Weinstraße, Colmar und Wanderungen auf den Kämmen."}],
   more:[["Ardèche","Schluchten, Höhlen und Kanufahrten"],["Baskenküste","Biarritz, Surfstrände und Hügeldörfer"],["Gorges du Tarn","Kalksteinschlucht in den Cevennen"],["Île de Ré","Salzgärten und Radwege am Atlantik"],["Dordogne","Burgen und Höhlenmalerei"]]},
  {id:"at",name:"Österreich",hue:100,desc:"Berge, Seen und Städte auf engem Raum. Im Sommer Wandern, im Winter Skifahren.",
   regions:[
@@ -379,7 +458,21 @@ const DATA = [
    {n:"Garden Route",t:"Nov–April",d:"Lagunen, Wälder und Strände zwischen Mossel Bay und Plettenberg Bay."},
    {n:"Krüger-Nationalpark",t:"Mai–Sept",d:"Löwen, Elefanten und Nashörner auf Selbstfahrer-Safari."},
    {n:"Drakensberge",t:"März–Mai, Sept–Okt",d:"Basaltwände, Felsmalereien und Wanderwege."}],
-  more:[["Westküste","Frühlingsblüte und Lagune bei Langebaan"],["Kgalagadi","Wüsten-Park mit Löwen auf roten Dünen"],["Wild Coast","Unberührte Küste und Xhosa-Dörfer"],["Cederberg","Felsformationen und Sternenhimmel"],["Panorama Route","Schluchten und Wasserfälle"]]}
+  more:[["Westküste","Frühlingsblüte und Lagune bei Langebaan"],["Kgalagadi","Wüsten-Park mit Löwen auf roten Dünen"],["Wild Coast","Unberührte Küste und Xhosa-Dörfer"],["Cederberg","Felsformationen und Sternenhimmel"],["Panorama Route","Schluchten und Wasserfälle"]]},
+ {id:"pe",name:"Peru",hue:20,desc:"Anden, Inka-Stätten und Amazonas. Trockenzeit von Mai bis Oktober, in den Bergen sind die Nächte kalt.",
+  regions:[
+   {n:"Cusco und Machu Picchu",t:"Mai–Sept",d:"Inka-Hauptstadt, Heiliges Tal und der Weg zur Ruinenstadt."},
+   {n:"Arequipa und Colca-Canyon",t:"Mai–Okt",d:"Weiße Vulkanstadt und einer der tiefsten Canyons mit Kondoren."},
+   {n:"Titicacasee",t:"Mai–Sept",d:"Schilfinseln der Uros, Gastfamilien auf Taquile und Amantaní."},
+   {n:"Amazonas bei Tambopata",t:"Mai–Okt",d:"Regenwald-Lodges, Aras an der Lehmwand und Flussfahrten."}],
+  more:[["Regenbogenberg","Bunt gestreifter Berg in den Anden"],["Cordillera Blanca","Gletscher und Bergseen bei Huaraz"],["Paracas und Huacachina","Küstenwüste, Seelöwen und Dünen"],["Choquequirao","Inka-Stätte nur zu Fuß erreichbar"],["Chachapoyas","Nebelwald, Wasserfälle und die Festung Kuélap"]]},
+ {id:"ca",name:"Kanada",hue:200,desc:"Weite Landschaften von den Rocky Mountains bis zum Atlantik. Sommer und Herbst sind ideal, im Winter lockt Schnee.",
+  regions:[
+   {n:"Banff und Jasper",t:"Juni–Sept, Skisaison Dez–März",d:"Türkisfarbene Seen, Gletscher und Panoramastraßen in den Rockies."},
+   {n:"Vancouver Island",t:"Mai–Sept",d:"Regenwald, Surfen in Tofino und Walbeobachtung."},
+   {n:"Québec",t:"Juni–Okt",d:"Altstadt wie in Frankreich, Herbstlaub und St.-Lorenz-Strom."},
+   {n:"Nova Scotia",t:"Juni–Okt",d:"Cabot Trail, Leuchttürme, Hummer und Fischerdörfer."}],
+  more:[["Haida Gwaii","Inselgruppe mit Totempfählen"],["Churchill","Eisbären im Herbst am Hudson Bay"],["Gros Morne","Fjorde und Berge in Neufundland"],["Tofino","Strände und Surfen an der Westküste"],["Okanagan-Tal","Weinregion mit Seen im Sommer"]]}
 ];
 const MONTHS=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 const $=id=>document.getElementById(id);
@@ -635,6 +728,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&placing){placing=null;render
 $("maproute").addEventListener("click",()=>{mapMode=mapMode==="route"?"country":"route";renderMap()});
 function renderFav(){
   if(!$("mapview").hidden)renderMap();
+  if(!$("discover").hidden&&typeof renderDiscover==="function")renderDiscover();
   const ul=$("fav");ul.textContent="";
   state.fav.forEach(k=>{const [cid,n]=k.split("|");const c=DATA.find(d=>d.id===cid);if(!c)return;
     const i=state.fav.indexOf(k);
@@ -682,6 +776,7 @@ try{const o=JSON.parse(localStorage.getItem("urlaubsecken-live")||"null");if(o&&
 let sampleFn=null,busy=false;
 async function initClaude(){
   try{sampleFn=await claude.use("sample")}catch(e){sampleFn=null}
+  setTimeout(()=>{if(typeof syncOffers==="function")syncOffers()},0);
   if(!sampleFn){$("go").disabled=true;$("livenote").textContent="Die Claude-Anbindung ist hier nicht verfügbar. Die Links zu Google Flights und Booking.com funktionieren trotzdem.";return}
   $("livenote").textContent="Die Suche läuft über Claude mit Websuche und fragt beim ersten Mal um deine Zustimmung.";
 }
@@ -705,6 +800,286 @@ Nenne bei jedem Preis, woher er stammt, und weise darauf hin, dass es Richtwerte
   }finally{busy=false;$("go").disabled=false}
 });
 
+/* ===== Entdecken: Empfehlungen, Überraschung, Reisevorschlag ===== */
+const CONTS=["Europa","Asien","Afrika","Nord- & Mittelamerika","Südamerika","Ozeanien"];
+const TYPES={S:"Strand & Baden",N:"Natur & Wandern",K:"Städte & Kultur",R:"Roadtrip",A:"Abenteuer & Wildnis",G:"Genuss",W:"Schnee & Winter"};
+const META={
+ it:{cont:"Europa",dist:"kurz",cost:2,tags:["KGR","NW","SKR","SKG"]},
+ pt:{cont:"Europa",dist:"kurz",cost:2,tags:["SN","GR","NG","NS"],ov:{3:"mittel"}},
+ gr:{cont:"Europa",dist:"kurz",cost:2,tags:["SKN","SK","KRS","SN"]},
+ hr:{cont:"Europa",dist:"kurz",cost:2,tags:["SK","GR","SK","SN"]},
+ es:{cont:"Europa",dist:"kurz",cost:2,tags:["KG","NS","GK","NA"],ov:{3:"mittel"}},
+ no:{cont:"Europa",dist:"kurz",cost:3,tags:["NAW","NR","NA","N"]},
+ jp:{cont:"Asien",dist:"lang",cost:3,tags:["KG","KN","NAW","NG"]},
+ is:{cont:"Europa",dist:"kurz",cost:3,tags:["NRAW","NR","NA","NAW"]},
+ fr:{cont:"Europa",dist:"kurz",cost:2,tags:["GR","NS","SN","GKW"]},
+ at:{cont:"Europa",dist:"kurz",cost:2,tags:["NK","NW","SN","GK"]},
+ th:{cont:"Asien",dist:"lang",cost:1,tags:["KNA","SA","S","KG"]},
+ nz:{cont:"Ozeanien",dist:"lang",cost:3,tags:["NA","NA","SN","SN"]},
+ sc:{cont:"Europa",dist:"kurz",cost:2,tags:["NR","NRA","K","NS"]},
+ mx:{cont:"Nord- & Mittelamerika",dist:"lang",cost:2,tags:["SKA","KG","KNA","KG"]},
+ ma:{cont:"Afrika",dist:"kurz",cost:1,tags:["KG","K","A","SK"]},
+ si:{cont:"Europa",dist:"kurz",cost:2,tags:["NA","NA","NK","SK"]},
+ ie:{cont:"Europa",dist:"kurz",cost:2,tags:["NR","NR","N","KG"]},
+ vn:{cont:"Asien",dist:"lang",cost:1,tags:["KG","NA","KGS","KG"]},
+ za:{cont:"Afrika",dist:"lang",cost:1,tags:["KGN","NRS","NA","NA"]},
+ pe:{cont:"Südamerika",dist:"lang",cost:1,tags:["KNA","NA","KN","A"]},
+ ca:{cont:"Nord- & Mittelamerika",dist:"lang",cost:3,tags:["NAW","NA","KG","NRG"]}
+};
+const DISTL={kurz:"Kurzstrecke, bis ca. 4 Std. Flug",mittel:"Mittelstrecke, ca. 4 bis 8 Std. Flug",lang:"Langstrecke, über 8 Std. Flug"};
+const COSTL={1:"günstig vor Ort",2:"mittleres Preisniveau vor Ort",3:"eher teuer vor Ort"};
+const SEASONS={fruehling:["Frühling (März bis Mai)",[2,3,4]],sommer:["Sommer (Juni bis August)",[5,6,7]],herbst:["Herbst (September bis November)",[8,9,10]],winter:["Winter (Dezember bis Februar)",[11,0,1]]};
+const DUR={kurz:["Kurztrip, 3 Nächte",3],woche:["Eine Woche, 7 Nächte",7],zwei:["Zwei Wochen, 14 Nächte",14],drei:["Drei Wochen, 21 Nächte",21]};
+const PREF0={when:"bald",cont:"",types:[],dur:"woche",budget:0,dist:"egal"};
+let prefs=Object.assign({},PREF0,state.disc||{});
+let surprise=null,trip=null,spotSeed=0;
+const WHENL=()=>{const m=new Date().getMonth();return "Bald, "+MONTHS[m]+" bis "+MONTHS[(m+2)%12]};
+function monthsFor(w){
+  if(w==="bald"){const m=new Date().getMonth();return [m,(m+1)%12,(m+2)%12]}
+  if(SEASONS[w])return SEASONS[w][1];
+  if(/^m\d+$/.test(w)&&+w.slice(1)<12)return [+w.slice(1)];
+  return [];
+}
+const hashN=str=>{let h=0;for(const ch of str)h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)%100/1000};
+const tagsLabel=tags=>[...tags].map(t=>TYPES[t]).filter(Boolean);
+const distOf=(mt,i)=>(mt.ov&&mt.ov[i])||mt.dist;
+const latOf=(cid,i)=>{const l=(window.MAPDATA&&MAPDATA.ll&&MAPDATA.ll[cid])||[];return l[i]?l[i][0]:45};
+
+function allRegions(){
+  const out=[];
+  DATA.forEach(c=>{const mt=META[c.id];if(!mt)return;
+    c.regions.forEach((r,i)=>out.push({c,i,r,mt,tags:mt.tags[i]||"",dist:distOf(mt,i),cost:mt.cost,ms:monthsOf(r.t)}))});
+  return out;
+}
+function rank(p){
+  const months=monthsFor(p.when),out=[];
+  allRegions().forEach(x=>{
+    if(p.cont&&x.mt.cont!==p.cont)return;
+    if(p.dist==="kurz"&&x.dist!=="kurz")return;
+    if(p.dist==="mittel"&&x.dist==="lang")return;
+    let s=1;const why=[];
+    if(months.length){const hit=months.filter(m=>x.ms.has(m)).length;if(!hit)return;
+      s+=4*hit/months.length;why.push(hit===months.length?"Beste Reisezeit trifft deinen Zeitraum":"Passt für einen Teil deines Zeitraums")}
+    if(p.types.length){const m=p.types.filter(t=>x.tags.includes(t));if(!m.length)return;
+      s+=3*m.length/p.types.length;why.push("Passt zu: "+m.map(t=>TYPES[t]).join(", "))}
+    if(p.budget){
+      if(p.budget===1){s+=x.cost===1?1.5:x.cost===2?0:-1.5}
+      else if(p.budget===2){s+=x.cost===3?-1:x.cost===1?0.3:0.3}
+      why.push(COSTL[x.cost][0].toUpperCase()+COSTL[x.cost].slice(1))}
+    s+=hashN(x.c.id+x.r.n);
+    out.push({...x,score:s,why});
+  });
+  return out.sort((a,b)=>b.score-a.score);
+}
+
+function openOnMap(cid,i,isSpot){
+  state.c=cid;mapMode="country";if(isSpot){mapSelS=i}else{mapSel=i;mapSelS=-1}
+  save();setTab("lib");setView("map");renderCountries();renderMain();syncLive();
+  $("mapwrap").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function actionsFor(c,name,idx,isSpot,withLive){
+  const act=el("div",{class:"actions"});
+  const on=state.fav.includes(favKey(c,name));
+  const fb=el("button",{class:"btn"+(on?" on":""),type:"button","aria-pressed":on},on?"Gemerkt":"Merken");
+  fb.onclick=()=>toggleFav(c,name);
+  const mb=el("button",{class:"btn",type:"button"},"Auf der Karte");
+  mb.onclick=()=>openOnMap(c.id,idx,isSpot);
+  act.append(fb,mb);
+  if(withLive){const lb=el("button",{class:"btn",type:"button"},"Live-Preise");
+    lb.onclick=()=>{$("f-where").value=c.id+"|"+name;syncLinks();$("livehead").scrollIntoView({behavior:"smooth"})};act.appendChild(lb)}
+  return act;
+}
+function regionCard(x,big){
+  const c=x.c;const card=el("article",{class:"card"+(big?" bigcard":"")});
+  const art=el("div",{class:"art"});art.style.background=`linear-gradient(135deg,hsl(${c.hue} 55% 38%),hsl(${(c.hue+40)%360} 60% 55%))`;
+  art.appendChild(el("span",{class:"cont"},x.mt.cont));
+  const body=el("div",{class:"body"});
+  body.append(el("h3",null,x.r.n+", "+c.name),el("div",{class:"meta"},"Beste Zeit: "+x.r.t),el("p",null,x.r.d));
+  const tl=tagsLabel(x.tags);
+  const why=el("div",{class:"why"});
+  (x.why||[]).forEach(w=>why.appendChild(el("span",null,w)));
+  tl.forEach(t=>why.appendChild(el("span",{class:"tag"},t)));
+  why.appendChild(el("span",{class:"tag"},DISTL[x.dist].split(",")[0]));
+  body.append(why,actionsFor(c,x.r.n,x.i,false,true));
+  card.append(art,body);return card;
+}
+function miniCard(title,sub,text,actions){
+  const card=el("article",{class:"card mini"});
+  const body=el("div",{class:"body"});
+  body.append(el("h3",null,title),el("div",{class:"meta"},sub),el("p",null,text),actions);
+  card.appendChild(body);return card;
+}
+
+function buildTrip(){
+  const list=rank(prefs);if(!list.length)return null;
+  const best=list[0],nights=DUR[prefs.dur][1];
+  const k=nights<=3?1:nights<=7?2:nights<=14?3:4;
+  let pool=list.filter(x=>x.c.id===best.c.id);
+  if(pool.length<k)best.c.regions.forEach((r,i)=>{if(!pool.some(x=>x.i===i))pool.push({...allRegions().find(a=>a.c.id===best.c.id&&a.i===i),why:[]})});
+  pool=pool.slice(0,k);
+  const pt=x=>(MAPDATA.xy[x.c.id]||[])[x.i]||[0,0];
+  const ordered=[pool[0]],rest=pool.slice(1);
+  while(rest.length){const last=pt(ordered[ordered.length-1]);let bi=0,bd=1e9;
+    rest.forEach((x,j)=>{const p=pt(x),d=Math.hypot(p[0]-last[0],p[1]-last[1]);if(d<bd){bd=d;bi=j}});
+    ordered.push(rest.splice(bi,1)[0])}
+  const n=ordered.length,base=Math.floor(nights/n),extra=nights-base*n;
+  return {c:best.c,nights,stops:ordered.map((x,j)=>({...x,nights:base+(j<extra?1:0)}))};
+}
+function applyTrip(t){
+  t.stops.forEach(s=>{const k=favKey(t.c,s.r.n);if(!state.fav.includes(k))state.fav.push(k);state.nights[k]=s.nights});
+  save();renderFav();
+  if(t.stops.length>1){state.c=t.c.id;mapMode="route";save();setTab("lib");setView("map");renderCountries();renderMain();renderMap()}
+  else openOnMap(t.c.id,t.stops[0].i,false);
+}
+function prefsText(){
+  const w=prefs.when==="bald"?WHENL():prefs.when==="egal"?"Zeitraum offen":SEASONS[prefs.when]?SEASONS[prefs.when][0]:/^m\d+$/.test(prefs.when)?MONTHS[+prefs.when.slice(1)]:"offen";
+  return "Reisezeit: "+w+". Interessen: "+(prefs.types.length?prefs.types.map(t=>TYPES[t]).join(", "):"offen")+". Kontinent: "+(prefs.cont||"offen")+". Budget vor Ort: "+(prefs.budget===1?"günstig":prefs.budget===2?"mittel":"offen")+". Anreise: "+({egal:"offen",kurz:"nur Kurzstrecke",mittel:"bis Mittelstrecke"}[prefs.dist])+".";
+}
+
+function renderSurprise(){
+  const box=$("d-surprisebox");box.textContent="";box.hidden=!surprise;if(!surprise)return;
+  box.appendChild(el("h2",null,"Deine Überraschung"));
+  box.appendChild(regionCard(surprise,true));
+}
+function renderTrip(){
+  const box=$("d-tripbox");box.textContent="";box.hidden=!trip;if(!trip)return;
+  const body=el("div",{class:"body"});
+  body.append(el("h2",null,"Dein Reisevorschlag: "+trip.c.name),el("div",{class:"meta"},trip.stops.length+" Station"+(trip.stops.length>1?"en":"")+", "+trip.nights+" Nächte"));
+  const ul=el("ul",{class:"legs"});
+  trip.stops.forEach((s,j)=>ul.appendChild(el("li",null,(j+1)+". "+s.r.n+", "+s.nights+" Nächte · beste Zeit "+s.r.t)));
+  body.appendChild(ul);
+  const act=el("div",{class:"actions"});
+  const ab=el("button",{class:"btn primary",type:"button"},"Übernehmen und Route zeigen");ab.onclick=()=>applyTrip(trip);
+  const cb=el("button",{class:"btn",type:"button"},"Mit Claude ausarbeiten");cb.disabled=!sampleFn;
+  if(!sampleFn)cb.title="Nur im Claude-Artifact verfügbar";
+  const out=el("div",{class:"routebox"});
+  cb.onclick=async()=>{
+    if(!sampleFn||busy)return;busy=true;cb.disabled=true;out.className="routebox show";out.textContent="Claude arbeitet den Plan aus …";
+    try{const r=await sampleFn(`Du bist Reiseplaner. Schreibe auf Deutsch einen groben Reiseplan (max. 250 Wörter) für diese Reise in ${trip.c.name}:\n${trip.stops.map((s,j)=>(j+1)+". "+s.r.n+", "+s.nights+" Nächte").join("\n")}\n${prefsText()}\nNenne pro Station 2 bis 3 konkrete Ideen, grobe Fahrzeiten nur wenn du sie sicher weißt, und erfinde keine Preise.`,{cache:false,onText:({text})=>{out.textContent=text}});out.textContent=r.text}
+    catch(err){out.textContent=err&&err.code==="not_granted"?"Ohne Zustimmung kann Claude nicht antworten.":"Das hat nicht geklappt. Versuch es später noch einmal."}
+    finally{busy=false;cb.disabled=false}};
+  act.append(ab,cb);body.append(act,out);box.appendChild(body);
+}
+function renderShelves(){
+  const box=$("d-shelves");box.textContent="";
+  const all=allRegions();
+  const months=monthsFor(prefs.when);
+  // Rund um die Welt
+  const wr=rank({...prefs,cont:"",types:[],dist:"egal",budget:0});
+  const around=CONTS.map(ct=>wr.find(x=>x.mt.cont===ct)).filter(Boolean);
+  const defs=[];
+  defs.push({title:"Rund um die Welt zu deiner Reisezeit",sub:months.length?"Pro Kontinent ein Tipp":"Pro Kontinent ein Tipp, unabhängig von der Jahreszeit",items:months.length?around:CONTS.map(ct=>all.filter(x=>x.mt.cont===ct).sort((a,b)=>hashN(b.r.n)-hashN(a.r.n))[0]).filter(Boolean)});
+  defs.push({title:"Sommerurlaub",sub:"Juni bis August, wenn Strand oder Berge am schönsten sind",items:all.filter(x=>[5,6,7].filter(m=>x.ms.has(m)).length>=2&&(x.tags.includes("S")||x.tags.includes("N"))&&x.dist!=="lang")});
+  defs.push({title:"Winterflucht in die Sonne",sub:"Warm im Januar, ohne Schnee",items:all.filter(x=>x.ms.has(0)&&!x.tags.includes("W")&&(x.tags.includes("S")||latOf(x.c.id,x.i)<32))});
+  defs.push({title:"Schnee und Nordlichter",sub:"Ski, Winterlandschaften und Polarlicht",items:all.filter(x=>x.tags.includes("W")&&(x.ms.has(11)||x.ms.has(0)))});
+  defs.push({title:"Fernreise-Träume",sub:"Wenn es mal weiter weg sein darf",items:all.filter(x=>x.dist==="lang")});
+  defs.push({title:"Städte und Kultur",sub:"Altstädte, Tempel, Märkte und gutes Essen",items:all.filter(x=>x.tags.includes("K")&&x.tags.includes("G"))});
+  defs.forEach(d=>{
+    const items=d.items.slice().sort((a,b)=>hashN(b.c.id+b.r.n+"s")-hashN(a.c.id+a.r.n+"s")).slice(0,d.title.startsWith("Rund")?6:6);
+    if(!items.length)return;
+    const sec=el("section",{class:"shelf"});
+    sec.append(el("h2",null,d.title),el("p",{class:"sub"},d.sub));
+    const g=el("div",{class:"shelfgrid"});
+    items.forEach(x=>g.appendChild(miniCard(x.r.n,x.c.name+" · "+x.mt.cont,"Beste Zeit: "+x.r.t,actionsFor(x.c,x.r.n,x.i,false,false))));
+    sec.appendChild(g);box.appendChild(sec);
+  });
+  // Neue Ecken entdecken
+  const spots=[];DATA.forEach(c=>c.more.forEach((m,j)=>spots.push({c,j,m})));
+  const pick=spots.slice().sort((a,b)=>hashN(a.m[0]+spotSeed)-hashN(b.m[0]+spotSeed)).slice(0,6);
+  const sec=el("section",{class:"shelf"});
+  const head=el("div",{class:"shelfhead"});
+  const hh=el("div");hh.append(el("h2",null,"Neue Ecken entdecken"),el("p",{class:"sub"},"Weniger bekannt, oft ruhiger. Jedes Mal eine andere Auswahl."));
+  const nb=el("button",{class:"btn",type:"button"},"Andere zeigen");nb.onclick=()=>{spotSeed++;renderShelves()};
+  head.append(hh,nb);sec.appendChild(head);
+  const g=el("div",{class:"shelfgrid"});
+  pick.forEach(s=>g.appendChild(miniCard(s.m[0],s.c.name,s.m[1],actionsFor(s.c,s.m[0],s.j,true,false))));
+  sec.appendChild(g);box.appendChild(sec);
+}
+function renderDiscover(){
+  if($("discover").hidden)return;
+  const list=rank(prefs);
+  const g=$("d-results");g.textContent="";
+  $("d-reshead").textContent=list.length?"Das passt zu dir ("+Math.min(list.length,8)+" von "+list.length+")":"Das passt zu dir";
+  if(!list.length)g.appendChild(el("p",{class:"empty"},"Dazu habe ich nichts gefunden. Lockere eine Angabe, zum Beispiel Kontinent, Budget oder Reisezeit."));
+  list.slice(0,8).forEach(x=>g.appendChild(regionCard(x)));
+  renderSurprise();renderTrip();renderShelves();
+  const top=list.slice(0,5);
+  $("d-offerhint").textContent=top.length?"Gesucht wird für: "+top.map(x=>x.r.n).join(", ")+".":"Stelle oben etwas ein, dann suche ich Angebote für deine Vorschläge.";
+}
+function setTab(t){
+  state.tab=t;save();
+  $("t-disc").setAttribute("aria-pressed",t==="disc");$("t-lib").setAttribute("aria-pressed",t==="lib");
+  $("discover").hidden=t!=="disc";$("library").hidden=t!=="lib";
+  if(t==="disc")renderDiscover();else{if(!$("mapview").hidden)renderMap()}
+}
+function savePrefs(){state.disc=prefs;save();trip=null;surprise=null;renderDiscover()}
+function initDiscover(){
+  const w=$("d-when");
+  const o=(v,t)=>w.appendChild(el("option",{value:v},t));
+  o("bald",WHENL());o("egal","Egal");
+  Object.keys(SEASONS).forEach(k=>o(k,SEASONS[k][0]));
+  MONTHS.forEach((m,i)=>o("m"+i,m));
+  w.value=prefs.when;w.onchange=()=>{prefs.when=w.value;savePrefs()};
+  const d=$("d-dur");Object.keys(DUR).forEach(k=>d.appendChild(el("option",{value:k},DUR[k][0])));
+  d.value=prefs.dur;d.onchange=()=>{prefs.dur=d.value;savePrefs()};
+  const b=$("d-budget");[["0","Egal"],["1","Günstig"],["2","Mittel"]].forEach(([v,t])=>b.appendChild(el("option",{value:v},t)));
+  b.value=String(prefs.budget);b.onchange=()=>{prefs.budget=+b.value;savePrefs()};
+  const ds=$("d-dist");[["egal","Egal, auch Langstrecke"],["mittel","Bis Mittelstrecke"],["kurz","Nur Kurzstrecke"]].forEach(([v,t])=>ds.appendChild(el("option",{value:v},t)));
+  ds.value=prefs.dist;ds.onchange=()=>{prefs.dist=ds.value;savePrefs()};
+  const cr=$("d-cont");
+  const drawChips=()=>{
+    cr.textContent="";
+    [["","Überall"],...CONTS.map(c=>[c,c])].forEach(([v,t])=>{
+      const bt=el("button",{class:"chip",type:"button","aria-pressed":prefs.cont===v},t);
+      bt.onclick=()=>{prefs.cont=v;drawChips();savePrefs()};cr.appendChild(bt)});
+    const tr=$("d-types");tr.textContent="";
+    Object.keys(TYPES).forEach(k=>{
+      const on=prefs.types.includes(k);
+      const bt=el("button",{class:"chip",type:"button","aria-pressed":on},TYPES[k]);
+      bt.onclick=()=>{prefs.types=on?prefs.types.filter(x=>x!==k):[...prefs.types,k];drawChips();savePrefs()};tr.appendChild(bt)});
+  };
+  drawChips();
+  $("d-surprise").onclick=()=>{const l=rank(prefs).slice(0,8);if(!l.length){surprise=null;renderSurprise();$("d-results").scrollIntoView({behavior:"smooth"});return}
+    surprise=l[Math.floor(Math.random()*l.length)];renderSurprise();$("d-surprisebox").scrollIntoView({behavior:"smooth",block:"center"})};
+  $("d-plan").onclick=()=>{trip=buildTrip();renderTrip();if(trip)$("d-tripbox").scrollIntoView({behavior:"smooth",block:"center"});else{const bx=$("d-tripbox");bx.hidden=false;bx.textContent="Dafür finde ich keine passende Reise. Lockere eine Angabe."}};
+  $("d-reset").onclick=()=>{prefs=Object.assign({},PREF0);state.disc=prefs;save();trip=null;surprise=null;
+    w.value=prefs.when;d.value=prefs.dur;b.value="0";ds.value=prefs.dist;drawChips();renderDiscover()};
+  $("t-disc").onclick=()=>setTab("disc");$("t-lib").onclick=()=>setTab("lib");
+  // Angebote
+  $("d-offers").onclick=runOffers;
+  try{const o=JSON.parse(localStorage.getItem("urlaubsecken-offers")||"null");if(o&&typeof o.text==="string")showOffers({text:o.text,srcs:(o.srcs||[]).filter(x=>/^https:\/\//.test(x.url)),label:String(o.label||"")})}catch(e){}
+}
+function showOffers(o){
+  const box=$("d-offerans"),src=$("d-offersrc");box.className="answer show";box.textContent=o.text;src.textContent="";
+  o.srcs.forEach(s=>{const li=el("li");li.appendChild(el("a",{href:s.url,target:"_blank",rel:"noopener"},s.title));src.appendChild(li)});
+  $("d-offerinfo").textContent="Letzte Suche: "+o.label+". Angebote ändern sich schnell, bitte beim Anbieter prüfen."}
+async function runOffers(){
+  if(!sampleFn||busy)return;
+  const top=rank(prefs).slice(0,5);const box=$("d-offerans");
+  if(!top.length){box.className="answer show";box.textContent="Stelle oben etwas ein, dann habe ich Ziele, für die ich Angebote suchen kann.";return}
+  busy=true;$("d-offers").disabled=true;box.className="answer show";box.textContent="Claude sucht aktuelle Angebote …";$("d-offersrc").textContent="";
+  const from=$("d-from").value.trim()||"Frankfurt";
+  const prompt=`Du hilfst bei der Urlaubsplanung. Suche im Web nach aktuellen Reiseangeboten (Flüge, Pauschalreisen, Hotels) ab ${from} und antworte auf Deutsch, knapp und gut lesbar (max. 250 Wörter).
+Ziele: ${top.map(x=>x.r.n+" ("+x.c.name+")").join("; ")}.
+${prefsText()}
+Nenne pro Ziel, wenn du etwas Belastbares findest, 1 bis 2 konkrete aktuelle Angebote mit Preis, Anbieter und Zeitraum. Gib bei jedem Preis die Quelle an und weise darauf hin, dass es Richtwerte sind. Erfinde nichts, sag offen, wo du nichts gefunden hast.`;
+  try{
+    const r=await sampleFn(prompt,{webSearch:true,cache:false,onText:({text})=>{box.textContent=text}});
+    const srcs=(r.sources||[]).filter(s=>/^https:\/\//.test(s.url)).slice(0,8).map(s=>({url:s.url,title:s.title||s.url}));
+    const label=from+", "+new Date().toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"});
+    showOffers({text:r.text,srcs,label});
+    try{localStorage.setItem("urlaubsecken-offers",JSON.stringify({text:r.text,srcs,label}))}catch(e){}
+  }catch(err){
+    box.textContent=err&&err.code==="not_granted"?"Ohne Zustimmung kann Claude nicht suchen. Klick erneut auf Suchen, wenn du es erlauben willst."
+      :err&&err.code==="rate_limited"?"Gerade zu viele Anfragen. Versuch es in einer Minute noch einmal."
+      :"Die Suche hat nicht geklappt. Versuch es noch einmal oder nutze die Links.";
+  }finally{busy=false;$("d-offers").disabled=false}
+}
+function syncOffers(){
+  $("d-offers").disabled=!sampleFn;
+  $("d-offernote").textContent=sampleFn?"Die Suche läuft über Claude mit Websuche und fragt beim ersten Mal um deine Zustimmung.":"Die Angebotssuche über Claude gibt es nur im Claude-Artifact. Hier helfen die Links.";
+  renderTrip();
+}
 (function(){const m=$("m");MONTHS.forEach((x,i)=>m.appendChild(el("option",{value:i},x)));m.value=state.month;
   m.addEventListener("change",()=>{state.month=m.value;save();renderCountries();renderMain()});
   $("q").addEventListener("input",e=>{query=e.target.value.trim();renderCountries();
@@ -769,6 +1144,7 @@ $("checkroute").addEventListener("click",async()=>{
   finally{busy=false;$("checkroute").disabled=false}});
 setView(state.view==="map"?"map":"list");
 fillLive();renderCountries();renderMain();renderFav();syncLive();initClaude();
+initDiscover();setTab(state.tab==="lib"?"lib":"disc");
 </script>
 </body>
 </html>
