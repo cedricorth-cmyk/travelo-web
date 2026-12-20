@@ -229,6 +229,7 @@ legend{padding:0;margin-bottom:6px;font-size:.85rem;font-weight:600}
         <section class="results">
           <h2 id="d-reshead">Das passt zu dir</h2>
           <div class="grid" id="d-results"></div>
+          <div id="d-more" class="row" style="margin-top:12px;align-items:center"></div>
         </section>
         <details class="fine"><summary>Feinabstimmen: Reisezeit, Dauer, Budget, Ziel</summary>
         <section class="wizard card" aria-label="Feinabstimmung">
@@ -1391,7 +1392,7 @@ function renderShelves(){
   pick.forEach(s=>g.appendChild(miniCard(s.m[0],s.c.name,s.m[1],actionsFor(s.c,s.m[0],s.j,true,false))));
   sec.appendChild(g);box.appendChild(sec);
 }
-let dealsKey="",dealsRes=null;
+let dealsKey="",dealsRes=null,shown=8,shownKey="";
 function dealMonth(){
   const ms=monthsFor(prefs.when),now=new Date().getMonth();
   if(!ms.length)return futureMonthStr((now+1)%12);
@@ -1434,9 +1435,14 @@ function renderDiscover(){
   if($("discover").hidden)return;
   const list=rank(prefs);
   const g=$("d-results");g.textContent="";
-  $("d-reshead").textContent=list.length?"Das passt zu dir ("+Math.min(list.length,8)+" von "+list.length+")":"Das passt zu dir";
+  const fk=JSON.stringify(prefs);if(fk!==shownKey){shownKey=fk;shown=8}
+  const n=Math.min(shown,list.length);
+  $("d-reshead").textContent=list.length?"Das passt zu dir: "+list.length+" Regionen":"Das passt zu dir";
   if(!list.length)g.appendChild(el("p",{class:"empty"},"Dazu habe ich nichts gefunden. Lockere eine Angabe, zum Beispiel Kontinent, Budget oder Reisezeit."));
-  list.slice(0,8).forEach(x=>g.appendChild(regionCard(x)));
+  list.slice(0,n).forEach(x=>g.appendChild(regionCard(x)));
+  const more=$("d-more");more.textContent="";
+  if(list.length)more.appendChild(el("p",{class:"note"},"Du siehst die "+n+" am besten passenden von "+list.length+", die besten zuerst."));
+  if(list.length>n){const b=el("button",{class:"btn",type:"button"},"Mehr zeigen ("+Math.min(8,list.length-n)+" weitere)");b.onclick=()=>{shown+=8;renderDiscover()};more.appendChild(b)}
   renderSurprise();renderTrip();renderShelves();renderDeals();
   const top=list.slice(0,5);
   $("d-offerhint").textContent=sampleFn?(top.length?"Gesucht wird für: "+top.map(x=>x.r.n).join(", ")+".":"Stelle oben etwas ein, dann suche ich Angebote für deine Vorschläge."):"";
