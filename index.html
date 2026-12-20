@@ -159,6 +159,12 @@ footer{padding:0 0 40px;color:var(--muted);font-size:.85rem}
 .modes button{padding:9px 22px;font-weight:600}
 .wizard{padding:18px;margin-bottom:20px}
 .wizard h2{font-size:1.5rem}
+.offers .row{margin-top:12px}
+.orig{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;font-weight:600}
+.orig input{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font:inherit;font-weight:500;min-width:220px;flex:1;max-width:320px}
+.orig .hint{font-size:.8rem;font-weight:400;color:var(--muted);flex-basis:100%}
+.wx{font-size:.82rem;color:var(--muted);margin:2px 0 6px}
+#d-deals .shelfgrid{margin-top:8px}
 .pricewrap{margin:6px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pricebox .pr{font-weight:700;color:var(--sea)}
 .pricebox .prs{font-size:.8rem;color:var(--muted)}
@@ -213,6 +219,11 @@ legend{padding:0;margin-bottom:6px;font-size:.85rem;font-weight:600}
         <section class="picker card" aria-labelledby="dh">
           <h2 id="dh">Worauf hast du Lust?</h2>
           <p class="lead">Tipp auf ein oder mehrere Bilder, die Vorschläge erscheinen sofort darunter.</p>
+          <label class="orig" for="d-orig">✈️ Abflug ab
+            <input id="d-orig" list="airports" autocomplete="off" placeholder="Stadt oder Code, z. B. Hamburg oder HAM" aria-describedby="d-orighint">
+            <span class="hint" id="d-orighint">Wähle einen Flughafen aus der Liste oder tippe den dreistelligen Code ein.</span>
+          </label>
+          <datalist id="airports"></datalist>
           <div class="moods" id="d-moods" role="group" aria-label="Urlaubsart"></div>
         </section>
         <section class="results">
@@ -226,7 +237,6 @@ legend{padding:0;margin-bottom:6px;font-size:.85rem;font-weight:600}
             <label for="d-dur">Wie lange?<select id="d-dur"></select></label>
             <label for="d-budget">Budget vor Ort<select id="d-budget"></select></label>
             <label for="d-dist">Anreise<select id="d-dist"></select></label>
-            <label for="d-orig">Abflughafen<select id="d-orig"></select></label>
           </div>
           <fieldset><legend>Wohin?</legend><div class="chips" id="d-cont"></div></fieldset>
           <fieldset hidden><legend>Was willst du erleben?</legend><div class="chips" id="d-types"></div></fieldset>
@@ -241,14 +251,19 @@ legend{padding:0;margin-bottom:6px;font-size:.85rem;font-weight:600}
         <section id="d-tripbox" class="card" hidden></section>
         <section class="live offers" aria-labelledby="oh">
           <h2 id="oh">Aktuelle Angebote</h2>
-          <p>Claude sucht im Web nach aktuellen Flug-, Hotel- und Pauschalangeboten für deine Vorschläge. <span id="d-offerhint"></span></p>
+          <p id="d-offerp"><span id="d-offerlead"></span> <span id="d-offerhint"></span></p>
+          <div id="d-deals" aria-live="polite"></div>
+          <div id="d-claude" hidden>
           <div class="fields">
             <label for="d-from">Abflug ab
               <input id="d-from" value="Frankfurt">
             </label>
           </div>
           <div class="row">
-            <button class="btn primary" id="d-offers" type="button" disabled>Angebote suchen</button>
+            <button class="btn primary" id="d-offers" type="button" disabled>Mit Claude Angebote suchen</button>
+          </div>
+          </div>
+          <div class="row">
             <a class="btn" href="https://www.google.com/travel/explore" target="_blank" rel="noopener">Google Flights Entdecken</a>
             <a class="btn" href="https://www.kayak.de/explore" target="_blank" rel="noopener">Kayak Entdecken</a>
             <a class="btn" href="https://aviasales.tpo.lu/hV5fnS5V" target="_blank" rel="noopener sponsored">Aviasales (Partnerlink)</a>
@@ -363,7 +378,7 @@ legend{padding:0;margin-bottom:6px;font-size:.85rem;font-weight:600}
     <p class="note" id="lastinfo"></p>
     <p class="note" id="livenote"></p>
   </section>
-  <footer>Reisezeiten sind grobe Orientierung. Vor der Buchung Einreise- und Sicherheitshinweise prüfen. Links mit „Partnerlink" sind Werbelinks: Bei einer Buchung erhalten wir eine kleine Provision, für dich ändert sich der Preis nicht.</footer>
+  <footer>Reisezeiten sind grobe Orientierung. Vor der Buchung die <a href="https://www.auswaertiges-amt.de/de/service/laender" target="_blank" rel="noopener">Reise- und Sicherheitshinweise des Auswärtigen Amts</a> prüfen. Klimadaten: NASA POWER. Links mit „Partnerlink" sind Werbelinks: Bei einer Buchung erhalten wir eine kleine Provision, für dich ändert sich der Preis nicht.</footer>
 </div>
 
 <script src="world.js"></script>
@@ -911,10 +926,23 @@ function showLive(o){
   $("lastinfo").textContent="Letzte Suche: "+o.label+". Preise ändern sich, bitte beim Anbieter prüfen."}
 try{const o=JSON.parse(localStorage.getItem("urlaubsecken-live")||"null");if(o&&typeof o.text==="string")setTimeout(()=>showLive({text:o.text,srcs:(o.srcs||[]).filter(x=>/^https:\/\//.test(x.url)),label:String(o.label||"")}),0)}catch(e){}
 let sampleFn=null,busy=false;
+function libPrice(){
+  const row=$("go").parentElement,box=el("div",{class:"pricebox","aria-live":"polite"});
+  const b=el("button",{class:"btn primary",type:"button"},"Flugpreis prüfen");
+  b.onclick=async()=>{
+    const t=target(),from=state.orig||"FRA",i=t.c.regions.findIndex(r=>r.n===t.n),to=i>=0&&(AIR[t.c.id]||[])[i];
+    if(!to){box.textContent="Für diese Ecke habe ich keinen Zielflughafen hinterlegt. Nutze Google Flights.";return}
+    const mi=MONTHS.indexOf($("f-month").value),month=futureMonthStr(mi<0?(new Date().getMonth()+1)%12:mi);
+    b.disabled=true;box.textContent="Suche Preis …";
+    try{const r=await fetch(LIVE_API.replace(/\/$/,"")+"/flight?from="+from+"&to="+to+"&month="+month);if(!r.ok)throw 0;priceInto(box,await r.json(),from,to,month)}
+    catch(e){box.textContent="Der Preisdienst antwortet gerade nicht."}finally{b.disabled=false}
+  };
+  row.insertBefore(b,$("go"));row.after(box);
+}
 async function initClaude(){
   try{sampleFn=await claude.use("sample")}catch(e){sampleFn=null}
   setTimeout(()=>{if(typeof syncOffers==="function")syncOffers()},0);
-  if(!sampleFn){$("go").disabled=true;$("livenote").textContent="Die Claude-Anbindung ist hier nicht verfügbar. Die Links zu Google Flights und Booking.com funktionieren trotzdem.";return}
+  if(!sampleFn){$("go").disabled=true;$("livenote").textContent=LIVE_API?"Hier gibt es den Flugpreis-Richtwert ab deinem Abflughafen. Hotels und mehr findest du über die Links.":"Die Claude-Anbindung ist hier nicht verfügbar. Die Links zu Google Flights und Booking.com funktionieren trotzdem.";if(LIVE_API)libPrice();return}
   $("livenote").textContent="Die Suche läuft über Claude mit Websuche und fragt beim ersten Mal um deine Zustimmung.";
 }
 $("go").addEventListener("click",async()=>{
@@ -977,6 +1005,7 @@ const SEASONS={fruehling:["Frühling (März bis Mai)",[2,3,4]],sommer:["Sommer (
 const DUR={kurz:["Kurztrip, 3 Nächte",3],woche:["Eine Woche, 7 Nächte",7],zwei:["Zwei Wochen, 14 Nächte",14],drei:["Drei Wochen, 21 Nächte",21]};
 const LIVE_API="https://urlaubsecken-preise.orakel-von-kandahar.workers.dev";/* Adresse des Cloudflare-Workers, siehe worker/README.md. Leer = Flugpreise aus. */
 const AIR={it:["FLR","VRN","NAP","CTA"],pt:["FAO","OPO","LIS","FNC"],gr:["HER","JTR","ATH","CFU"],hr:["SPU","PUY","DBV","RJK"],es:["AGP","PMI","BIO","TFS"],no:["BOO","BGO","TOS","OSL"],jp:["KIX","TYO","CTS","FUK"],is:["KEF","KEF","KEF","KEF"],fr:["MRS","RNS","BIA","SXB"],at:["SZG","INN","KLU","VIE"],th:["CNX","KBV","USM","BKK"],nz:["ZQN","ZQN","AKL","CHC"],sc:["INV","INV","EDI","GLA"],mx:["CUN","OAX","TGZ","MEX"],ma:["RAK","FEZ","RAK","ESU"],si:["LJU","LJU","LJU","LJU"],ie:["ORK","SNN","NOC","DUB"],vn:["HAN","HAN","DAD","SGN"],za:["CPT","GRJ","MQP","DUR"],pe:["CUZ","AQP","JUL","PEM"],ca:["YYC","YYJ","YQB","YHZ"],tr:["IST","NAV","AYT","ADB"],id:["DPS","JOG","LBJ","KNO"],au:["SYD","CNS","AYQ","HBA"],us:["LAS","SFO","NYC","MIA"],cr:["SJO","LIR","SJO","SJO"],tz:["JRO","ZNZ","JRO","JRO"],lk:["CMB","CMB","CMB","CMB"],ch:["ZRH","GVA","ZRH","LUG"]};
+const AIRPORTS=[["FRA","Frankfurt"],["MUC","München"],["BER","Berlin"],["HAM","Hamburg"],["DUS","Düsseldorf"],["CGN","Köln/Bonn"],["STR","Stuttgart"],["HAJ","Hannover"],["NUE","Nürnberg"],["LEJ","Leipzig/Halle"],["DRS","Dresden"],["BRE","Bremen"],["DTM","Dortmund"],["FMM","Memmingen"],["NRN","Weeze"],["PAD","Paderborn"],["FKB","Karlsruhe/Baden-Baden"],["HHN","Frankfurt-Hahn"],["SCN","Saarbrücken"],["ERF","Erfurt"],["FDH","Friedrichshafen"],["VIE","Wien"],["SZG","Salzburg"],["INN","Innsbruck"],["GRZ","Graz"],["LNZ","Linz"],["KLU","Klagenfurt"],["ZRH","Zürich"],["GVA","Genf"],["BSL","Basel"],["BRN","Bern"],["AMS","Amsterdam"],["BRU","Brüssel"],["LUX","Luxemburg"],["CPH","Kopenhagen"],["PRG","Prag"]];
 const ORIGINS=[["FRA","Frankfurt"],["MUC","München"],["BER","Berlin"],["HAM","Hamburg"],["DUS","Düsseldorf"],["CGN","Köln/Bonn"],["STR","Stuttgart"],["VIE","Wien"],["ZRH","Zürich"]];
 const MOODS=[["S","🏖️","Strand"],["W","⛷️","Ski & Schnee"],["N","🥾","Wandern"],["K","🏛️","Städte & Kultur"],["R","🚗","Roadtrip"],["A","🧗","Abenteuer"],["G","🍷","Genuss"]];
 const PREF0={when:"bald",cont:"",types:[],dur:"woche",budget:0,dist:"egal"};
@@ -1050,9 +1079,36 @@ function regionCard(x,big){
   tl.forEach(t=>why.appendChild(el("span",{class:"tag"},t)));
   why.appendChild(el("span",{class:"tag"},DISTL[x.dist].split(",")[0]));
   body.append(why);
+  if(LIVE_API)body.appendChild(weatherLine(c,x));
   if(LIVE_API&&AIR[c.id]&&AIR[c.id][x.i])body.appendChild(priceBox(c,x));
   body.appendChild(actionsFor(c,x.r.n,x.i,false,true));
   card.append(art,body);return card;
+}
+const airLabel=([c,n])=>n+" ("+c+")";
+function airName(code){const a=AIRPORTS.find(x=>x[0]===code);return a?a[1]:code}
+function parseOrigin(t){
+  t=(t||"").trim();if(!t)return null;
+  const m=t.match(/\(([A-Za-z]{3})\)\s*$/);if(m)return m[1].toUpperCase();
+  if(/^[A-Za-z]{3}$/.test(t))return t.toUpperCase();
+  const q=t.toLowerCase();const a=AIRPORTS.find(x=>x[1].toLowerCase()===q)||AIRPORTS.find(x=>x[1].toLowerCase().startsWith(q));
+  return a?a[0]:null;
+}
+function initOrigin(){
+  const dl=$("airports");AIRPORTS.forEach(a=>dl.appendChild(el("option",{value:airLabel(a)})));
+  const inp=$("d-orig"),hint=$("d-orighint"),base=hint.textContent;
+  const code0=state.orig||"FRA";inp.value=airLabel([code0,airName(code0)]);
+  inp.onchange=()=>{
+    const c=parseOrigin(inp.value);
+    if(!c){hint.textContent="Den Flughafen kenne ich nicht. Tippe den dreistelligen Code ein, zum Beispiel HAM.";hint.style.color="var(--sun)";return}
+    hint.textContent=base;hint.style.color="";state.orig=c;save();inp.value=airLabel([c,airName(c)]);
+    $("d-from").value=airName(c);dealsKey="";renderDiscover();
+  };
+  $("d-from").value=airName(code0);
+}
+function futureMonthStr(mIdx){
+  const now=new Date(),lim=new Date(now.getFullYear(),now.getMonth()+1,1);let d=new Date(now.getFullYear(),mIdx,1);
+  while(d<lim)d=new Date(d.getFullYear()+1,mIdx,1);
+  return d.getFullYear()+"-"+String(mIdx+1).padStart(2,"0");
 }
 function travelMonth(x){
   const now=new Date(),want=monthsFor(prefs.when);
@@ -1063,9 +1119,34 @@ function travelMonth(x){
   const d=new Date(now.getFullYear(),now.getMonth()+best,1);
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
 }
+const climCache=new Map();
+function fetchClimate(c,i){
+  const l=window.MAPDATA&&MAPDATA.ll&&MAPDATA.ll[c.id]&&MAPDATA.ll[c.id][i];if(!l)return Promise.resolve(null);
+  const k=l.join(",");
+  if(!climCache.has(k))climCache.set(k,fetch(LIVE_API.replace(/\/$/,"")+"/climate?lat="+l[0]+"&lon="+l[1]).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{if(!j)climCache.delete(k);return j}));
+  return climCache.get(k);
+}
+function wxText(j,mi){
+  const t=j.temp[mi],r=j.rain[mi];
+  return "Wetter im "+MONTHS[mi]+": im Schnitt "+Math.round(t)+" °C, ca. "+r+" mm Regen ("+(r<40?"eher trocken":r<110?"gemischt":"eher regnerisch")+")";
+}
+function weatherLine(c,x){
+  const d=el("div",{class:"wx",title:"Quelle: NASA POWER, Klimamittel 2001 bis 2025"});
+  const mi=+travelMonth(x).slice(5)-1;d.textContent="Wetter wird geladen …";
+  fetchClimate(c,x.i).then(j=>{if(j&&j.temp&&j.rain)d.textContent=wxText(j,mi);else d.remove()});
+  return d;
+}
+function priceInto(box,j,from,to,month){
+  box.textContent="";const mn=MONTHS[+month.slice(5)-1];
+  if(j.price==null){box.textContent="Für "+mn+" gibt es dafür gerade keinen Preis. Probier einen anderen Monat oder Google Flights.";return}
+  const t=el("div",{class:"pr"},"ab "+EUR(j.price)+" hin und zurück");
+  const sub=el("div",{class:"prs"},from+" → "+to+", "+mn+(j.transfers===0?", direkt":j.transfers>0?", "+j.transfers+" Umstieg"+(j.transfers>1?"e":""):"")+". Richtwert der letzten Tage, kein Angebot. ");
+  if(/^https:\/\//.test(j.link||"")){sub.appendChild(el("a",{href:j.link,target:"_blank",rel:"noopener sponsored"},"Zum Angebot"))}
+  box.append(t,sub);
+}
 function priceBox(c,x){
   const box=el("div",{class:"pricebox","aria-live":"polite"});
-  const btn=el("button",{class:"btn",type:"button"},"Flugpreis ab "+ (state.orig||"FRA"));
+  const btn=el("button",{class:"btn",type:"button"},"Flugpreis ab "+(state.orig||"FRA"));
   btn.onclick=async()=>{
     const from=state.orig||"FRA",to=AIR[c.id][x.i],month=travelMonth(x);
     btn.disabled=true;box.textContent="Suche Preis …";
@@ -1073,14 +1154,7 @@ function priceBox(c,x){
       const r=await fetch(LIVE_API.replace(/\/$/,"")+"/flight?from="+from+"&to="+to+"&month="+month);
       if(!r.ok)throw new Error(r.status);
       const j=await r.json();
-      box.textContent="";
-      if(j.price==null){box.textContent="Für "+MONTHS[+month.slice(5)-1]+" gibt es dafür gerade keinen Preis. Probier einen anderen Monat oder Google Flights."}
-      else{
-        const t=el("div",{class:"pr"},"ab "+EUR(j.price)+" hin und zurück");
-        const sub=el("div",{class:"prs"},from+" → "+to+", "+MONTHS[+month.slice(5)-1]+(j.transfers===0?", direkt":j.transfers>0?", "+j.transfers+" Umstieg"+(j.transfers>1?"e":""):"")+". Richtwert der letzten Tage, kein Angebot. ");
-        if(/^https:\/\//.test(j.link||"")){const a=el("a",{href:j.link,target:"_blank",rel:"noopener sponsored"},"Zum Angebot");sub.appendChild(a)}
-        box.append(t,sub);
-      }
+      priceInto(box,j,from,to,month);
     }catch(e){box.textContent="Der Preisdienst antwortet gerade nicht."}
     finally{btn.disabled=false}
   };
@@ -1178,6 +1252,45 @@ function renderShelves(){
   pick.forEach(s=>g.appendChild(miniCard(s.m[0],s.c.name,s.m[1],actionsFor(s.c,s.m[0],s.j,true,false))));
   sec.appendChild(g);box.appendChild(sec);
 }
+let dealsKey="",dealsRes=null;
+function dealMonth(){
+  const ms=monthsFor(prefs.when),now=new Date().getMonth();
+  if(!ms.length)return futureMonthStr((now+1)%12);
+  const best=ms.slice().sort((a,b)=>((a-now+11)%12)-((b-now+11)%12))[0];
+  return futureMonthStr(best);
+}
+function renderDeals(){
+  const box=$("d-deals");if(!box)return;
+  if(!LIVE_API){box.textContent="";return}
+  const from=state.orig||"FRA",month=dealMonth(),key=from+"|"+month;
+  if(key!==dealsKey){
+    dealsKey=key;dealsRes=null;
+    fetch(LIVE_API.replace(/\/$/,"")+"/deals?from="+from+"&month="+month).then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(dealsKey===key){dealsRes={ok:true,j};renderDeals()}}).catch(()=>{if(dealsKey===key){dealsRes={ok:false};renderDeals()}});
+  }
+  box.textContent="";
+  if(!dealsRes){box.appendChild(el("p",{class:"note"},"Suche günstige Flüge ab "+airName(from)+" …"));return}
+  if(!dealsRes.ok){box.appendChild(el("p",{class:"note"},"Der Preisdienst antwortet gerade nicht. Die Links unten helfen trotzdem."));return}
+  const byCode={};DATA.forEach(c=>c.regions.forEach((r,i)=>{const code=(AIR[c.id]||[])[i];if(!code)return;(byCode[code]=byCode[code]||[]).push({c,i,r,mt:META[c.id]})}));
+  const mi=+month.slice(5)-1,seen=new Set(),rows=[];
+  dealsRes.j.items.forEach(it=>{
+    const cands=(byCode[it.to]||[]).filter(x=>!prefs.cont||x.mt.cont===prefs.cont);
+    if(!cands.length)return;
+    const x=cands.find(y=>monthsOf(y.r.t).has(mi))||cands[0];
+    const k=x.c.id+"|"+it.to;if(seen.has(k))return;seen.add(k);rows.push({it,x});
+  });
+  const mn=MONTHS[mi];
+  box.appendChild(el("h3",null,"Günstig ab "+airName(from)+" im "+mn));
+  if(!rows.length){box.appendChild(el("p",{class:"empty"},"Für "+mn+" habe ich ab hier gerade keine passenden Ziele aus unseren Regionen gefunden. Probier einen anderen Zeitraum oder Flughafen."));return}
+  const g=el("div",{class:"shelfgrid"});
+  rows.slice(0,8).forEach(({it,x})=>{
+    const sub=el("div",null);
+    const acts=actionsFor(x.c,x.r.n,x.i,false,false);
+    if(/^https:\/\//.test(it.link||""))acts.appendChild(el("a",{class:"btn",href:it.link,target:"_blank",rel:"noopener sponsored"},"Zum Angebot"));
+    g.appendChild(miniCard(x.r.n,x.c.name+" · ab "+EUR(it.price)+" hin und zurück",
+      (it.transfers===0?"Direktflug":it.transfers>0?it.transfers+" Umstieg"+(it.transfers>1?"e":""):"Flug")+" · Beste Zeit: "+x.r.t+". Richtwert aus Suchen der letzten Tage, kein Angebot.",acts));
+  });
+  box.appendChild(g);
+}
 function renderDiscover(){
   if($("discover").hidden)return;
   const list=rank(prefs);
@@ -1185,9 +1298,9 @@ function renderDiscover(){
   $("d-reshead").textContent=list.length?"Das passt zu dir ("+Math.min(list.length,8)+" von "+list.length+")":"Das passt zu dir";
   if(!list.length)g.appendChild(el("p",{class:"empty"},"Dazu habe ich nichts gefunden. Lockere eine Angabe, zum Beispiel Kontinent, Budget oder Reisezeit."));
   list.slice(0,8).forEach(x=>g.appendChild(regionCard(x)));
-  renderSurprise();renderTrip();renderShelves();
+  renderSurprise();renderTrip();renderShelves();renderDeals();
   const top=list.slice(0,5);
-  $("d-offerhint").textContent=top.length?"Gesucht wird für: "+top.map(x=>x.r.n).join(", ")+".":"Stelle oben etwas ein, dann suche ich Angebote für deine Vorschläge.";
+  $("d-offerhint").textContent=sampleFn?(top.length?"Gesucht wird für: "+top.map(x=>x.r.n).join(", ")+".":"Stelle oben etwas ein, dann suche ich Angebote für deine Vorschläge."):"";
 }
 function setTab(t){
   state.tab=t;save();
@@ -1209,8 +1322,7 @@ function initDiscover(){
   b.value=String(prefs.budget);b.onchange=()=>{prefs.budget=+b.value;savePrefs()};
   const ds=$("d-dist");[["egal","Egal, auch Langstrecke"],["mittel","Bis Mittelstrecke"],["kurz","Nur Kurzstrecke"]].forEach(([v,t])=>ds.appendChild(el("option",{value:v},t)));
   ds.value=prefs.dist;ds.onchange=()=>{prefs.dist=ds.value;savePrefs()};
-  const og=$("d-orig");ORIGINS.forEach(([v,t])=>og.appendChild(el("option",{value:v},t+" ("+v+")")));
-  og.value=state.orig||"FRA";og.onchange=()=>{state.orig=og.value;save();renderDiscover()};
+  initOrigin();
   const cr=$("d-cont");
   const drawChips=()=>{
     cr.textContent="";
@@ -1267,8 +1379,10 @@ Nenne pro Ziel, wenn du etwas Belastbares findest, 1 bis 2 konkrete aktuelle Ang
   }finally{busy=false;$("d-offers").disabled=false}
 }
 function syncOffers(){
-  $("d-offers").disabled=!sampleFn;
-  $("d-offernote").textContent=sampleFn?"Die Suche läuft über Claude mit Websuche und fragt beim ersten Mal um deine Zustimmung.":"Die Angebotssuche über Claude gibt es nur im Claude-Artifact. Hier helfen die Links.";
+  $("d-offers").disabled=!sampleFn;$("d-claude").hidden=!sampleFn;
+  $("d-offerlead").textContent=LIVE_API?"Günstige Flüge aus aktuellen Suchen von Aviasales-Nutzern, passend zu deinen Regionen."+(sampleFn?" Zusätzlich kann Claude im Web nach Hotel- und Pauschalangeboten suchen.":""):(sampleFn?"Claude sucht im Web nach aktuellen Flug-, Hotel- und Pauschalangeboten für deine Vorschläge.":"Hier helfen die Links unten.");
+  renderDiscover();
+  $("d-offernote").textContent=sampleFn?"Die Suche läuft über Claude mit Websuche und fragt beim ersten Mal um deine Zustimmung.":"";
   renderTrip();
 }
 (function(){const m=$("m");MONTHS.forEach((x,i)=>m.appendChild(el("option",{value:i},x)));m.value=state.month;
