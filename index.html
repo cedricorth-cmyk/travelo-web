@@ -159,6 +159,9 @@ footer{padding:0 0 40px;color:var(--muted);font-size:.85rem}
 .modes button{padding:9px 22px;font-weight:600}
 .wizard{padding:18px;margin-bottom:20px}
 .wizard h2{font-size:1.5rem}
+.pricewrap{margin:6px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pricebox .pr{font-weight:700;color:var(--sea)}
+.pricebox .prs{font-size:.8rem;color:var(--muted)}
 .picker{padding:18px;margin-bottom:20px}
 .picker h2{font-size:1.5rem}
 .moods{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin-top:12px}
@@ -223,6 +226,7 @@ legend{padding:0;margin-bottom:6px;font-size:.85rem;font-weight:600}
             <label for="d-dur">Wie lange?<select id="d-dur"></select></label>
             <label for="d-budget">Budget vor Ort<select id="d-budget"></select></label>
             <label for="d-dist">Anreise<select id="d-dist"></select></label>
+            <label for="d-orig">Abflughafen<select id="d-orig"></select></label>
           </div>
           <fieldset><legend>Wohin?</legend><div class="chips" id="d-cont"></div></fieldset>
           <fieldset hidden><legend>Was willst du erleben?</legend><div class="chips" id="d-types"></div></fieldset>
@@ -969,6 +973,9 @@ const DISTL={kurz:"Kurzstrecke, bis ca. 4 Std. Flug",mittel:"Mittelstrecke, ca. 
 const COSTL={1:"günstig vor Ort",2:"mittleres Preisniveau vor Ort",3:"eher teuer vor Ort"};
 const SEASONS={fruehling:["Frühling (März bis Mai)",[2,3,4]],sommer:["Sommer (Juni bis August)",[5,6,7]],herbst:["Herbst (September bis November)",[8,9,10]],winter:["Winter (Dezember bis Februar)",[11,0,1]]};
 const DUR={kurz:["Kurztrip, 3 Nächte",3],woche:["Eine Woche, 7 Nächte",7],zwei:["Zwei Wochen, 14 Nächte",14],drei:["Drei Wochen, 21 Nächte",21]};
+const LIVE_API="";/* Adresse des Cloudflare-Workers, siehe worker/README.md. Leer = Flugpreise aus. */
+const AIR={it:["FLR","VRN","NAP","CTA"],pt:["FAO","OPO","LIS","FNC"],gr:["HER","JTR","ATH","CFU"],hr:["SPU","PUY","DBV","RJK"],es:["AGP","PMI","BIO","TFS"],no:["BOO","BGO","TOS","OSL"],jp:["KIX","TYO","CTS","FUK"],is:["KEF","KEF","KEF","KEF"],fr:["MRS","RNS","BIA","SXB"],at:["SZG","INN","KLU","VIE"],th:["CNX","KBV","USM","BKK"],nz:["ZQN","ZQN","AKL","CHC"],sc:["INV","INV","EDI","GLA"],mx:["CUN","OAX","TGZ","MEX"],ma:["RAK","FEZ","RAK","ESU"],si:["LJU","LJU","LJU","LJU"],ie:["ORK","SNN","NOC","DUB"],vn:["HAN","HAN","DAD","SGN"],za:["CPT","GRJ","MQP","DUR"],pe:["CUZ","AQP","JUL","PEM"],ca:["YYC","YYJ","YQB","YHZ"],tr:["IST","NAV","AYT","ADB"],id:["DPS","JOG","LBJ","KNO"],au:["SYD","CNS","AYQ","HBA"],us:["LAS","SFO","NYC","MIA"],cr:["SJO","LIR","SJO","SJO"],tz:["JRO","ZNZ","JRO","JRO"],lk:["CMB","CMB","CMB","CMB"],ch:["ZRH","GVA","ZRH","LUG"]};
+const ORIGINS=[["FRA","Frankfurt"],["MUC","München"],["BER","Berlin"],["HAM","Hamburg"],["DUS","Düsseldorf"],["CGN","Köln/Bonn"],["STR","Stuttgart"],["VIE","Wien"],["ZRH","Zürich"]];
 const MOODS=[["S","🏖️","Strand"],["W","⛷️","Ski & Schnee"],["N","🥾","Wandern"],["K","🏛️","Städte & Kultur"],["R","🚗","Roadtrip"],["A","🧗","Abenteuer"],["G","🍷","Genuss"]];
 const PREF0={when:"bald",cont:"",types:[],dur:"woche",budget:0,dist:"egal"};
 let prefs=Object.assign({},PREF0,state.disc||{});
@@ -1040,8 +1047,42 @@ function regionCard(x,big){
   (x.why||[]).forEach(w=>why.appendChild(el("span",null,w)));
   tl.forEach(t=>why.appendChild(el("span",{class:"tag"},t)));
   why.appendChild(el("span",{class:"tag"},DISTL[x.dist].split(",")[0]));
-  body.append(why,actionsFor(c,x.r.n,x.i,false,true));
+  body.append(why);
+  if(LIVE_API&&AIR[c.id]&&AIR[c.id][x.i])body.appendChild(priceBox(c,x));
+  body.appendChild(actionsFor(c,x.r.n,x.i,false,true));
   card.append(art,body);return card;
+}
+function travelMonth(x){
+  const now=new Date(),want=monthsFor(prefs.when);
+  let best=null;
+  for(let k=1;k<=12&&best===null;k++){const m=(now.getMonth()+k)%12;if(x.ms.has(m)&&(!want.length||want.includes(m)))best=k}
+  for(let k=1;k<=12&&best===null;k++){const m=(now.getMonth()+k)%12;if(x.ms.has(m))best=k}
+  if(best===null)best=1;
+  const d=new Date(now.getFullYear(),now.getMonth()+best,1);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+}
+function priceBox(c,x){
+  const box=el("div",{class:"pricebox","aria-live":"polite"});
+  const btn=el("button",{class:"btn",type:"button"},"Flugpreis ab "+ (state.orig||"FRA"));
+  btn.onclick=async()=>{
+    const from=state.orig||"FRA",to=AIR[c.id][x.i],month=travelMonth(x);
+    btn.disabled=true;box.textContent="Suche Preis …";
+    try{
+      const r=await fetch(LIVE_API.replace(/\/$/,"")+"/flight?from="+from+"&to="+to+"&month="+month);
+      if(!r.ok)throw new Error(r.status);
+      const j=await r.json();
+      box.textContent="";
+      if(j.price==null){box.textContent="Für "+MONTHS[+month.slice(5)-1]+" gibt es dafür gerade keinen Preis. Probier einen anderen Monat oder Google Flights."}
+      else{
+        const t=el("div",{class:"pr"},"ab "+EUR(j.price)+" hin und zurück");
+        const sub=el("div",{class:"prs"},from+" → "+to+", "+MONTHS[+month.slice(5)-1]+(j.transfers===0?", direkt":j.transfers>0?", "+j.transfers+" Umstieg"+(j.transfers>1?"e":""):"")+". Richtwert der letzten Tage, kein Angebot. ");
+        if(/^https:\/\//.test(j.link||"")){const a=el("a",{href:j.link,target:"_blank",rel:"noopener sponsored"},"Zum Angebot");sub.appendChild(a)}
+        box.append(t,sub);
+      }
+    }catch(e){box.textContent="Der Preisdienst antwortet gerade nicht."}
+    finally{btn.disabled=false}
+  };
+  const wrap=el("div",{class:"pricewrap"});wrap.append(btn,box);return wrap;
 }
 function miniCard(title,sub,text,actions){
   const card=el("article",{class:"card mini"});
@@ -1166,6 +1207,8 @@ function initDiscover(){
   b.value=String(prefs.budget);b.onchange=()=>{prefs.budget=+b.value;savePrefs()};
   const ds=$("d-dist");[["egal","Egal, auch Langstrecke"],["mittel","Bis Mittelstrecke"],["kurz","Nur Kurzstrecke"]].forEach(([v,t])=>ds.appendChild(el("option",{value:v},t)));
   ds.value=prefs.dist;ds.onchange=()=>{prefs.dist=ds.value;savePrefs()};
+  const og=$("d-orig");ORIGINS.forEach(([v,t])=>og.appendChild(el("option",{value:v},t+" ("+v+")")));
+  og.value=state.orig||"FRA";og.onchange=()=>{state.orig=og.value;save();renderDiscover()};
   const cr=$("d-cont");
   const drawChips=()=>{
     cr.textContent="";
