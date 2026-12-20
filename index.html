@@ -279,6 +279,7 @@ legend{padding:0;margin-bottom:6px;font-size:.85rem;font-weight:600}
       <div id="library" hidden>
   <div class="tools">
     <input id="q" type="search" placeholder="Land, Region oder Ecke suchen" aria-label="Suche nach Land, Region oder Ecke">
+    <select id="lc" aria-label="Kontinent"><option value="">Alle Kontinente</option></select>
     <select id="m" aria-label="Reisemonat"><option value="">Jeder Monat</option></select>
   </div>
   <nav class="countries" id="countries" aria-label="Länder"></nav>
@@ -586,7 +587,119 @@ const DATA = [
    {n:"Wallis und Matterhorn",t:"Juni–Sept, Skisaison Dez–April",d:"Zermatt, Gletscherwanderungen und Viertausender."},
    {n:"Graubünden und Engadin",t:"Juni–Okt, Skisaison Dez–März",d:"Glacier Express, Nationalpark und St. Moritz."},
    {n:"Tessin",t:"April–Okt",d:"Palmen am Lago Maggiore, Grotti und südliches Flair."}],
-  more:[["Appenzell","Hügel, Käse und Fachwerkhäuser"],["Jura","Ruhige Höhen im Westen"],["Val Bregaglia","Kastanienwälder an der italienischen Grenze"],["Lavaux","Rebterrassen am Genfersee"],["Aletschgletscher","Längster Gletscher der Alpen"]]}
+  more:[["Appenzell","Hügel, Käse und Fachwerkhäuser"],["Jura","Ruhige Höhen im Westen"],["Val Bregaglia","Kastanienwälder an der italienischen Grenze"],["Lavaux","Rebterrassen am Genfersee"],["Aletschgletscher","Längster Gletscher der Alpen"]]},
+ {id:"de",name:"Deutschland",hue:45,desc:"Alpen, Küsten und Fachwerkstädte vor der Haustür. Gut für Kurztrips und mit der Bahn erreichbar.",
+  regions:[
+   {n:"Bayerische Alpen und Allgäu",t:"Juni–Okt, Skisaison Dez–März",d:"Schloss Neuschwanstein, Bergseen und Wanderwege unter der Zugspitze."},
+   {n:"Ostsee und Rügen",t:"Mai–Sept",d:"Kreidefelsen, Seebäder mit Strandkörben und weite Dünenstrände."},
+   {n:"Sächsische Schweiz und Dresden",t:"April–Okt",d:"Sandsteinfelsen zum Klettern und Wandern, dazu die Elbmetropole."},
+   {n:"Mosel und Mittelrheintal",t:"April–Okt",d:"Weinberge, Burgen und Flussschleifen, gut mit dem Rad zu erkunden."}],
+  more:[["Berlin","Hauptstadt voller Geschichte, Museen und Clubs"],["Schwarzwald","Tannenwälder, Kuckucksuhren und Kuchen"],["Sylt","Nordsee, Dünen und Reetdachhäuser"],["Harz","Brocken, Fachwerk und Höhlen"],["Bodensee","Seeufer mit Blick auf die Alpen"]]},
+ {id:"se",name:"Schweden",hue:210,desc:"Seen, Schären und Wildnis bis zum Polarkreis. Im Sommer lange Tage, im Winter Nordlicht.",
+  regions:[
+   {n:"Stockholm und Schärengarten",t:"Mai–Sept",d:"Inselstadt mit Altstadt, Museen und Fähren in tausende Schären."},
+   {n:"Lappland und Abisko",t:"Juni–Aug, Nordlicht Sept–März",d:"Mitternachtssonne, Kungsleden-Wanderweg und Polarlichter."},
+   {n:"Gotland",t:"Juni–Aug",d:"Mittelalterliches Visby, Kalksteinküste und Radwege."},
+   {n:"Westküste und Bohuslän",t:"Juni–Aug",d:"Rote Fischerhäuser, Granitfelsen, Meeresfrüchte und Badeklippen."}],
+  more:[["Öland","Windmühlen und Alvar-Landschaft"],["Dalarna","Rote Holzhäuser und Mittsommerfeste"],["Kebnekaise","Schwedens höchster Berg"],["Österlen","Kunst, Äpfel und Küstenlicht in Schonen"],["Småland","Glasbläser und Seen in Astrid Lindgrens Heimat"]]},
+ {id:"fi",name:"Finnland",hue:190,desc:"Tausend Seen, Wälder, Sauna und das Nordlicht. Im Sommer hell fast rund um die Uhr.",
+  regions:[
+   {n:"Helsinki und Küste",t:"Mai–Sept",d:"Design, Markthalle, Festung Suomenlinna und Inselausflüge."},
+   {n:"Lappland und Rovaniemi",t:"Dez–März, Juni–Aug",d:"Husky-Touren, Nordlicht, Schneehotel und Weihnachtsmann-Dorf."},
+   {n:"Seenplatte, Savonlinna",t:"Juni–Aug",d:"Burg Olavinlinna, Seen zum Paddeln und Hütten mit Sauna."},
+   {n:"Åland-Inseln",t:"Juni–Aug",d:"Radfahren zwischen Schären, rote Häuser und Fähren."}],
+  more:[["Nuuksio","Nationalpark nahe Helsinki"],["Koli","Aussichtsberg über dem Pielinen-See"],["Porvoo","Holzstadt mit roten Speichern"],["Inari","Sami-Kultur am großen See"],["Turku-Schärenmeer","Inselhopping mit Rad und Fähre"]]},
+ {id:"mt",name:"Malta",hue:15,desc:"Kleine Inselgruppe mit Festungen, Tempeln und klarem Wasser. Fast das ganze Jahr mild.",
+  regions:[
+   {n:"Valletta und Drei Städte",t:"April–Juni, Sept–Okt",d:"Barocke Hauptstadt, Kathedrale und Hafenviertel."},
+   {n:"Gozo",t:"April–Juni, Sept–Okt",d:"Ruhigere Nachbarinsel mit Zitadelle, Klippen und Tauchplätzen."},
+   {n:"Blaue Lagune und Comino",t:"Mai–Okt",d:"Türkises Wasser zum Baden und Schnorcheln."},
+   {n:"Mdina und der Südwesten",t:"März–Mai, Okt–Nov",d:"Stille Stadt auf dem Hügel und Dingli-Klippen."}],
+  more:[["Marsaxlokk","Bunte Fischerboote und Fischmarkt"],["Dingli Cliffs","Höchste Klippen der Insel"],["Popeye Village","Filmkulisse in einer Bucht"],["Ħaġar Qim","Steinzeittempel über dem Meer"],["St Peter's Pool","Felsbecken zum Baden"]]},
+ {id:"cy",name:"Zypern",hue:30,desc:"Sonne, Strände und Bergdörfer. Frühling und Herbst sind ideal, im Sommer wird es heiß.",
+  regions:[
+   {n:"Paphos",t:"April–Juni, Sept–Nov",d:"Römische Mosaike, Felsen der Aphrodite und Strandbuchten."},
+   {n:"Troodos-Gebirge",t:"Mai–Okt",d:"Kiefernwälder, Klöster mit Fresken und kühle Dörfer."},
+   {n:"Ayia Napa und Südostküste",t:"Mai–Okt",d:"Sandstrände, Felsenbuchten und Nachtleben."},
+   {n:"Larnaka und Umgebung",t:"April–Juni, Okt–Nov",d:"Salzsee mit Flamingos, Altstadt und Tauchwracks."}],
+  more:[["Akamas-Halbinsel","Wanderungen und Badebuchten im Westen"],["Kourion","Antikes Theater über dem Meer"],["Cape Greco","Meereshöhlen und Klippenspringen"],["Omodos","Weindorf mit Kopfsteinpflaster"],["Lefkara","Spitzenstickerei und Silber im Bergdorf"]]},
+ {id:"cz",name:"Tschechien",hue:350,desc:"Märchenstädte, Burgen und gutes Bier zu fairen Preisen. Ideal für Städtereisen und Wanderungen.",
+  regions:[
+   {n:"Prag",t:"April–Okt",d:"Karlsbrücke, Burg und Altstadt, abends beleuchtet."},
+   {n:"Böhmische Schweiz",t:"Mai–Okt",d:"Sandsteintore und Schluchten, Wanderparadies nahe der Grenze."},
+   {n:"Südböhmen, Krumau",t:"Mai–Sept",d:"Mittelalterstadt an der Moldau und Teichlandschaft."},
+   {n:"Südmähren",t:"Mai–Okt",d:"Weinkeller, Radwege und Schlossgärten von Lednice."}],
+  more:[["Kutná Hora","Knochenkirche und Silberstadt"],["Karlsbad","Kurstadt mit heißen Quellen"],["Olmütz","Barocke Plätze und Studentenleben"],["Adersbacher Felsen","Felsenstadt im Grenzgebirge"],["Pilsen","Brauerei-Besichtigung im Bierland"]]},
+ {id:"jo",name:"Jordanien",hue:35,desc:"Felsenstadt Petra, Wüste und das Tote Meer. Frühling und Herbst sind angenehm.",
+  regions:[
+   {n:"Petra",t:"März–Mai, Sept–Nov",d:"Die Felsenstadt der Nabatäer, Schatzhaus und Klosterweg."},
+   {n:"Wadi Rum und Aqaba",t:"März–Mai, Okt–Nov",d:"Rote Wüste, Beduinencamps und Tauchen im Roten Meer."},
+   {n:"Totes Meer",t:"März–Mai, Okt–Nov",d:"Schwimmen ohne Untergehen und Schlammbäder."},
+   {n:"Amman und Jerash",t:"März–Mai, Sept–Nov",d:"Zitadelle, Markt und eine der besten römischen Ruinenstädte."}],
+  more:[["Dana-Reservat","Wanderungen durch bunte Schluchten"],["Madaba","Byzantinische Mosaike"],["Ajloun","Burg in Kiefernwäldern"],["Wadi Mujib","Wasserschlucht zum Waten"],["Umm Qais","Ruinen mit Blick auf den See Genezareth"]]},
+ {id:"eg",name:"Ägypten",hue:42,desc:"Pharaonen, Wüste und Korallenriffe. Von Oktober bis April ist es angenehm warm statt heiß.",
+  regions:[
+   {n:"Rotes Meer, Hurghada und Marsa Alam",t:"Okt–Mai",d:"Korallenriffe, Delfine und Tauchen nah am Strand."},
+   {n:"Luxor und Assuan",t:"Okt–April",d:"Tempel von Karnak, Tal der Könige und Nilfahrten."},
+   {n:"Kairo und Gizeh",t:"Okt–April",d:"Pyramiden, Sphinx, Basar und das Ägyptische Museum."},
+   {n:"Sinai, Dahab",t:"Okt–Mai",d:"Tauchen, Bergwandern und Beduinenküche."}],
+  more:[["Siwa","Oase mit Salzseen in der Wüste"],["Abu Simbel","Gewaltige Felsentempel am Nasser-See"],["Alexandria","Mittelmeerstadt mit Bibliothek und Kaffeehäusern"],["Katharinenkloster","Kloster am Fuß des Mosesbergs"],["Weiße Wüste","Kreideformationen und Sternenhimmel"]]},
+ {id:"na",name:"Namibia",hue:28,desc:"Weite Wüsten, riesige Dünen und Wildtiere. Trockenzeit von Mai bis Oktober, gut für Selbstfahrer.",
+  regions:[
+   {n:"Etosha-Nationalpark",t:"Mai–Okt",d:"Wasserlöcher mit Elefanten, Löwen und Nashörnern."},
+   {n:"Sossusvlei und Namib",t:"Mai–Okt",d:"Rote Dünen, Dead Vlei und Sternenhimmel."},
+   {n:"Swakopmund und Skelettküste",t:"Mai–Okt",d:"Wüste trifft Atlantik, Quadfahren und Schiffswracks."},
+   {n:"Fish River Canyon",t:"Mai–Sept",d:"Eine der größten Schluchten der Welt, mehrtägige Wanderung durch den Canyon."}],
+  more:[["Damaraland","Wüstenelefanten und Felsgravuren"],["Caprivi-Streifen","Flüsse und Wildreichtum im Nordosten"],["Kolmannskuppe","Geisterstadt im Sand bei Lüderitz"],["Waterberg-Plateau","Tafelberg mit Nashörnern"],["Kaokoveld","Himba-Dörfer und rauhe Pisten"]]},
+ {id:"ke",name:"Kenia",hue:18,desc:"Safari in der Masai Mara, Strand am Indischen Ozean und Berge. Trockenzeiten sind Jan–Feb und Juni–Okt.",
+  regions:[
+   {n:"Masai Mara",t:"Juli–Okt",d:"Große Tierwanderung mit Gnus, Zebras und Raubkatzen."},
+   {n:"Amboseli und Tsavo",t:"Juni–Okt, Jan–Feb",d:"Elefanten vor dem Kilimandscharo und rote Erde."},
+   {n:"Diani Beach und Küste",t:"Dez–März, Juli–Okt",d:"Weißer Sand, Palmen und Riffe zum Schnorcheln."},
+   {n:"Mount Kenya und Laikipia",t:"Jan–Feb, Juli–Okt",d:"Bergwanderungen und Naturschutzgebiete mit Nashörnern."}],
+  more:[["Lamu","Autofreie Suaheli-Inselstadt"],["Nakuru-See","Flamingos und Nashörner"],["Hell's Gate","Wandern und Radeln zwischen Wild"],["Samburu","Seltene Tiere im Norden"],["Watamu","Meeresschildkröten und Korallen"]]},
+ {id:"ar",name:"Argentinien",hue:200,desc:"Patagonien, Wasserfälle, Tango und Wein. Die Jahreszeiten sind umgekehrt, Sommer ist Dez–Feb.",
+  regions:[
+   {n:"Patagonien, El Calafate",t:"Nov–März",d:"Perito-Moreno-Gletscher und Trekking rund um den Fitz Roy."},
+   {n:"Buenos Aires",t:"März–Mai, Sept–Nov",d:"Tango, Cafés, Steakhäuser und Jugendstilviertel."},
+   {n:"Iguazú-Wasserfälle",t:"März–Okt",d:"Gewaltige Wasserfälle im Regenwald an der Grenze zu Brasilien."},
+   {n:"Mendoza und Weinland",t:"Feb–Mai, Okt–Nov",d:"Malbec-Weingüter vor den Anden und Ausflüge zum Aconcagua."}],
+  more:[["Ushuaia","Stadt am Ende der Welt"],["Salta","Koloniale Stadt und bunte Schluchten"],["Bariloche","Seenregion und Schokolade"],["Humahuaca","Siebenfarbige Berge im Norden"],["Península Valdés","Wale und Seeelefanten"]]},
+ {id:"cl",name:"Chile",hue:5,desc:"Von der Atacama-Wüste bis Patagonien. Sommer ist Dez–Feb, ideal für den Süden.",
+  regions:[
+   {n:"Atacama-Wüste",t:"Sept–Mai",d:"Salzseen, Geysire und klarster Sternenhimmel der Welt."},
+   {n:"Torres del Paine",t:"Nov–März",d:"Granittürme, Gletscher und der berühmte W-Trek."},
+   {n:"Santiago und Weinland",t:"Okt–April",d:"Großstadt vor Andenkulisse und Weingüter im Maipo-Tal."},
+   {n:"Seenregion, Pucón",t:"Dez–März",d:"Vulkan Villarrica, heiße Quellen und Seen."}],
+  more:[["Valparaíso","Bunte Hügelstadt mit Graffiti"],["Chiloé","Holzkirchen und Pfahlbauten"],["Carretera Austral","Abgelegene Panoramastraße"],["Elqui-Tal","Pisco und Sternwarten"],["Colchagua-Tal","Rotwein-Region"]]},
+ {id:"co",name:"Kolumbien",hue:330,desc:"Karibikküste, Kaffeeberge und lebendige Städte. Trockenzeit ist Dez–März.",
+  regions:[
+   {n:"Cartagena und Karibik",t:"Dez–März",d:"Farbenfrohe Altstadt, Festungen und Inseln mit Korallen."},
+   {n:"Kaffeezone, Salento",t:"Dez–Feb, Juni–Aug",d:"Kaffeefincas, Wachspalmen im Cocora-Tal und Jeepfahrten."},
+   {n:"Medellín",t:"Dez–März, Juni–Aug",d:"Stadt des ewigen Frühlings, Seilbahnen und Kunst."},
+   {n:"Tayrona und Santa Marta",t:"Dez–März",d:"Dschungelstrände und Wanderungen im Nationalpark."}],
+  more:[["Bogotá","Goldmuseum und Bergblick vom Monserrate"],["Villa de Leyva","Weiß getünchte Kolonialstadt"],["San Agustín","Rätselhafte Steinstatuen"],["Caño Cristales","Fluss in fünf Farben"],["Providencia","Ruhige Karibikinsel"]]},
+ {id:"br",name:"Brasilien",hue:140,desc:"Strände, Regenwald und Rhythmus. Das Land ist riesig, plane Regionen statt ganzes Land.",
+  regions:[
+   {n:"Rio de Janeiro",t:"Mai–Okt",d:"Zuckerhut, Copacabana, Christusstatue und Sambakultur."},
+   {n:"Salvador und Bahia",t:"Sept–März",d:"Afrobrasilianische Kultur, Altstadt und Palmenstrände."},
+   {n:"Pantanal",t:"Mai–Okt",d:"Größtes Feuchtgebiet, Jaguare und Kaimane."},
+   {n:"Lençóis Maranhenses",t:"Juni–Sept",d:"Weiße Dünen mit türkisen Lagunen."}],
+  more:[["Fernando de Noronha","Tauchparadies vor der Küste"],["Paraty","Koloniale Hafenstadt zwischen Bergen und Meer"],["Chapada Diamantina","Wasserfälle und Höhlen"],["Florianópolis","Insel mit vielen Stränden"],["Foz do Iguaçu","Wasserfälle von der brasilianischen Seite"]]},
+ {id:"in",name:"Indien",hue:20,desc:"Paläste, Tempel, Strände und Himalaya. Von Oktober bis März ist es im Norden und Süden angenehm.",
+  regions:[
+   {n:"Rajasthan, Jaipur und Udaipur",t:"Okt–März",d:"Paläste, Forts und Märkte in der Wüstenregion."},
+   {n:"Kerala",t:"Okt–Feb",d:"Hausboote in den Backwaters, Teeplantagen und Gewürze."},
+   {n:"Goa",t:"Nov–Feb",d:"Strände, portugiesische Kirchen und Nachtmärkte."},
+   {n:"Ladakh",t:"Juni–Sept",d:"Klöster, Hochgebirgsseen und Pässe im Himalaya."}],
+  more:[["Agra","Taj Mahal bei Sonnenaufgang"],["Varanasi","Heilige Stadt am Ganges"],["Hampi","Tempelruinen zwischen Felsen"],["Darjeeling","Teeberge mit Blick auf den Kanchenjunga"],["Munnar","Teehügel in den Western Ghats"]]},
+ {id:"ph",name:"Philippinen",hue:185,desc:"Über 7000 Inseln mit Traumstränden und Riffen. Trockenzeit ist Nov–Mai.",
+  regions:[
+   {n:"Palawan, El Nido",t:"Nov–Mai",d:"Kalksteinfelsen, Lagunen und Inselhopping."},
+   {n:"Cebu und Bohol",t:"Dez–Mai",d:"Wasserfälle, Schokoladenhügel und Tauchen mit Walhaien."},
+   {n:"Siargao",t:"Sept–Nov",d:"Surfinsel mit Palmen und Naturpools."},
+   {n:"Luzon, Banaue",t:"Dez–April",d:"Reisterrassen im Hochland und Bergdörfer."}],
+  more:[["Coron","Wracktauchen und Seen"],["Boracay","Weißer Strand und Partys"],["Siquijor","Ruhige Insel mit Wasserfällen"],["Mayon-Vulkan","Perfekter Kegel in Albay"],["Vigan","Spanische Kolonialgassen"]]}
 ];
 const MONTHS=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 const $=id=>document.getElementById(id);
@@ -613,7 +726,7 @@ function el(tag,attrs,text){const e=document.createElement(tag);if(attrs)for(con
 
 function renderCountries(){
   const nav=$("countries");nav.textContent="";
-  const list=DATA.filter(matchQ);
+  const list=DATA.filter(matchQ).filter(d=>!state.lc||(META[d.id]&&META[d.id].cont===state.lc));
   if(!list.length)nav.appendChild(el("p",{class:"noresult"},"Nichts gefunden. Probier einen anderen Suchbegriff."));
   list.forEach(d=>{const b=el("button",{class:"chip",type:"button","aria-pressed":d.id===state.c},d.name);
     if(state.month!==""){b.appendChild(el("small",null,"("+d.regions.filter(fits).length+")"))}
@@ -997,7 +1110,23 @@ const META={
  cr:{cont:"Nord- & Mittelamerika",dist:"lang",cost:2,tags:["NA","SN","SN","NA"]},
  tz:{cont:"Afrika",dist:"lang",cost:3,tags:["NA","SK","NA","NA"]},
  lk:{cont:"Asien",dist:"lang",cost:1,tags:["KN","NR","SK","S"]},
- ch:{cont:"Europa",dist:"kurz",cost:3,tags:["NW","NW","NRW","SGN"]}
+ ch:{cont:"Europa",dist:"kurz",cost:3,tags:["NW","NW","NRW","SGN"]},
+ de:{cont:"Europa",dist:"kurz",cost:2,tags:["NWR", "SNR", "NK", "GKN"]},
+ se:{cont:"Europa",dist:"kurz",cost:3,tags:["KGS", "NWA", "SKN", "SGN"],ov:{1:"mittel"}},
+ fi:{cont:"Europa",dist:"kurz",cost:3,tags:["KG", "WNA", "NS", "SNR"],ov:{1:"mittel"}},
+ mt:{cont:"Europa",dist:"kurz",cost:2,tags:["KG", "NSA", "S", "KN"]},
+ cy:{cont:"Europa",dist:"mittel",cost:2,tags:["SK", "NK", "SG", "KSA"]},
+ cz:{cont:"Europa",dist:"kurz",cost:1,tags:["KG", "NA", "KNR", "GKN"]},
+ jo:{cont:"Asien",dist:"mittel",cost:2,tags:["KA", "NAS", "SN", "KG"]},
+ eg:{cont:"Afrika",dist:"mittel",cost:1,tags:["SA", "KR", "KG", "SAN"]},
+ na:{cont:"Afrika",dist:"lang",cost:3,tags:["NA", "NRA", "AR", "NA"]},
+ ke:{cont:"Afrika",dist:"lang",cost:3,tags:["NA", "NA", "S", "NAW"]},
+ ar:{cont:"Südamerika",dist:"lang",cost:2,tags:["NA", "KG", "N", "GN"]},
+ cl:{cont:"Südamerika",dist:"lang",cost:2,tags:["NA", "NA", "KG", "NAW"]},
+ co:{cont:"Südamerika",dist:"lang",cost:1,tags:["KSG", "NGA", "KG", "SNA"]},
+ br:{cont:"Südamerika",dist:"lang",cost:2,tags:["SK", "SK", "NA", "NA"]},
+ in:{cont:"Asien",dist:"lang",cost:1,tags:["KG", "NSG", "SG", "NA"]},
+ ph:{cont:"Asien",dist:"lang",cost:1,tags:["SNA", "SNA", "SA", "NK"]}
 };
 const DISTL={kurz:"Kurzstrecke, bis ca. 4 Std. Flug",mittel:"Mittelstrecke, ca. 4 bis 8 Std. Flug",lang:"Langstrecke, über 8 Std. Flug"};
 const COSTL={1:"günstig vor Ort",2:"mittleres Preisniveau vor Ort",3:"eher teuer vor Ort"};
@@ -1005,7 +1134,7 @@ const SEASONS={fruehling:["Frühling (März bis Mai)",[2,3,4]],sommer:["Sommer (
 const DUR={kurz:["Kurztrip, 3 Nächte",3],woche:["Eine Woche, 7 Nächte",7],zwei:["Zwei Wochen, 14 Nächte",14],drei:["Drei Wochen, 21 Nächte",21]};
 const HOTEL_PARTNER="";/* Optional: Partnerlink-Vorlage für Hotels, {q} wird durch Ort und Land ersetzt. Leer = neutrale Booking.com-Suche. */
 const LIVE_API="https://urlaubsecken-preise.orakel-von-kandahar.workers.dev";/* Adresse des Cloudflare-Workers, siehe worker/README.md. Leer = Flugpreise aus. */
-const AIR={it:["FLR","VRN","NAP","CTA"],pt:["FAO","OPO","LIS","FNC"],gr:["HER","JTR","ATH","CFU"],hr:["SPU","PUY","DBV","RJK"],es:["AGP","PMI","BIO","TFS"],no:["BOO","BGO","TOS","OSL"],jp:["KIX","TYO","CTS","FUK"],is:["KEF","KEF","KEF","KEF"],fr:["MRS","RNS","BIA","SXB"],at:["SZG","INN","KLU","VIE"],th:["CNX","KBV","USM","BKK"],nz:["ZQN","ZQN","AKL","CHC"],sc:["INV","INV","EDI","GLA"],mx:["CUN","OAX","TGZ","MEX"],ma:["RAK","FEZ","RAK","ESU"],si:["LJU","LJU","LJU","LJU"],ie:["ORK","SNN","NOC","DUB"],vn:["HAN","HAN","DAD","SGN"],za:["CPT","GRJ","MQP","DUR"],pe:["CUZ","AQP","JUL","PEM"],ca:["YYC","YYJ","YQB","YHZ"],tr:["IST","NAV","AYT","ADB"],id:["DPS","JOG","LBJ","KNO"],au:["SYD","CNS","AYQ","HBA"],us:["LAS","SFO","NYC","MIA"],cr:["SJO","LIR","SJO","SJO"],tz:["JRO","ZNZ","JRO","JRO"],lk:["CMB","CMB","CMB","CMB"],ch:["ZRH","GVA","ZRH","LUG"]};
+const AIR={it:["FLR","VRN","NAP","CTA"],pt:["FAO","OPO","LIS","FNC"],gr:["HER","JTR","ATH","CFU"],hr:["SPU","PUY","DBV","RJK"],es:["AGP","PMI","BIO","TFS"],no:["BOO","BGO","TOS","OSL"],jp:["KIX","TYO","CTS","FUK"],is:["KEF","KEF","KEF","KEF"],fr:["MRS","RNS","BIA","SXB"],at:["SZG","INN","KLU","VIE"],th:["CNX","KBV","USM","BKK"],nz:["ZQN","ZQN","AKL","CHC"],sc:["INV","INV","EDI","GLA"],mx:["CUN","OAX","TGZ","MEX"],ma:["RAK","FEZ","RAK","ESU"],si:["LJU","LJU","LJU","LJU"],ie:["ORK","SNN","NOC","DUB"],vn:["HAN","HAN","DAD","SGN"],za:["CPT","GRJ","MQP","DUR"],pe:["CUZ","AQP","JUL","PEM"],ca:["YYC","YYJ","YQB","YHZ"],tr:["IST","NAV","AYT","ADB"],id:["DPS","JOG","LBJ","KNO"],au:["SYD","CNS","AYQ","HBA"],us:["LAS","SFO","NYC","MIA"],cr:["SJO","LIR","SJO","SJO"],tz:["JRO","ZNZ","JRO","JRO"],lk:["CMB","CMB","CMB","CMB"],ch:["ZRH","GVA","ZRH","LUG"],de:["MUC", "HAM", "DRS", "FRA"],se:["STO", "KRN", "VBY", "GOT"],fi:["HEL", "RVN", "KUO", "MHQ"],mt:["MLA", "MLA", "MLA", "MLA"],cy:["PFO", "LCA", "LCA", "LCA"],cz:["PRG", "PRG", "PRG", "BRQ"],jo:["AMM", "AQJ", "AMM", "AMM"],eg:["HRG", "LXR", "CAI", "SSH"],na:["WDH", "WDH", "WDH", "WDH"],ke:["NBO", "NBO", "MBA", "NBO"],ar:["FTE", "BUE", "IGR", "MDZ"],cl:["CJC", "PUQ", "SCL", "ZCO"],co:["CTG", "PEI", "MDE", "SMR"],br:["RIO", "SSA", "CGB", "SLZ"],in:["JAI", "COK", "GOI", "IXL"],ph:["PPS", "CEB", "IAO", "MNL"]};
 const AIRPORTS=[["FRA","Frankfurt"],["MUC","München"],["BER","Berlin"],["HAM","Hamburg"],["DUS","Düsseldorf"],["CGN","Köln/Bonn"],["STR","Stuttgart"],["HAJ","Hannover"],["NUE","Nürnberg"],["LEJ","Leipzig/Halle"],["DRS","Dresden"],["BRE","Bremen"],["DTM","Dortmund"],["FMM","Memmingen"],["NRN","Weeze"],["PAD","Paderborn"],["FKB","Karlsruhe/Baden-Baden"],["HHN","Frankfurt-Hahn"],["SCN","Saarbrücken"],["ERF","Erfurt"],["FDH","Friedrichshafen"],["VIE","Wien"],["SZG","Salzburg"],["INN","Innsbruck"],["GRZ","Graz"],["LNZ","Linz"],["KLU","Klagenfurt"],["ZRH","Zürich"],["GVA","Genf"],["BSL","Basel"],["BRN","Bern"],["AMS","Amsterdam"],["BRU","Brüssel"],["LUX","Luxemburg"],["CPH","Kopenhagen"],["PRG","Prag"]];
 const ORIGINS=[["FRA","Frankfurt"],["MUC","München"],["BER","Berlin"],["HAM","Hamburg"],["DUS","Düsseldorf"],["CGN","Köln/Bonn"],["STR","Stuttgart"],["VIE","Wien"],["ZRH","Zürich"]];
 const MOODS=[["S","🏖️","Strand"],["W","⛷️","Ski & Schnee"],["N","🥾","Wandern"],["K","🏛️","Städte & Kultur"],["R","🚗","Roadtrip"],["A","🧗","Abenteuer"],["G","🍷","Genuss"]];
@@ -1395,6 +1524,8 @@ function syncOffers(){
   $("d-offernote").textContent=sampleFn?"Die Suche läuft über Claude mit Websuche und fragt beim ersten Mal um deine Zustimmung.":"";
   renderTrip();
 }
+(function(){const lc=$("lc");CONTS.forEach(c=>lc.appendChild(el("option",{value:c},c+" ("+DATA.filter(d=>META[d.id]&&META[d.id].cont===c).length+")")));
+  lc.value=state.lc||"";lc.addEventListener("change",()=>{state.lc=lc.value;save();renderCountries()})})();
 (function(){const m=$("m");MONTHS.forEach((x,i)=>m.appendChild(el("option",{value:i},x)));m.value=state.month;
   m.addEventListener("change",()=>{state.month=m.value;save();renderCountries();renderMain()});
   $("q").addEventListener("input",e=>{query=e.target.value.trim();renderCountries();
