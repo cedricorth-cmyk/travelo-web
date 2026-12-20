@@ -2,11 +2,19 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Urlaubsecken</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0c6b7a">
-<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0c6b7a" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1b20" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Urlaubsecken">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <meta name="claude:search" content="Interaktiver Reisefinder mit Empfehlungen: Man wählt Reisezeit, Kontinent, Interessen und Budget und bekommt passende Regionen, eine Überraschung und einen Reisevorschlag. Dazu eine Bibliothek mit Ländern, Weltkarte, Merkliste und Routen. Optional sucht Claude aktuelle Angebote, Flüge und Hotels. Gestaltet wie ein Reisemagazin, auch Urlaubsplaner oder Reiseinspiration genannt.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -201,6 +209,20 @@ legend{padding:0;margin-bottom:6px;font-size:.85rem;font-weight:600}
 .shelfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .mini h3{font-size:1.05rem}
 .offers{margin:28px 0 0}
+
+/* App-Feeling: Sicherheitsabstände (Notch, Home-Balken), Touch, iPad, untere Tableiste */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overscroll-behavior-y:none}
+.wrap{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+button,.btn,.chip,.mood{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+@media (pointer:coarse){.btn{padding:10px 14px;min-height:44px}.seg button{min-height:44px}.spot .btn{min-height:36px;padding:6px 10px}}
+@media (min-width:1000px) and (pointer:coarse){.wrap{max-width:1240px}}
+@media (display-mode:standalone) and (max-width:860px){
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  header{padding-top:20px}
+  .modes{position:fixed;left:0;right:0;bottom:0;z-index:50;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;display:grid;grid-template-columns:1fr 1fr;background:var(--surface);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 16px rgba(0,0,0,.08)}
+  .modes button{border-radius:0;padding:14px 8px;font-size:1rem;min-height:56px}
+}
 </style>
 </head>
 <body>
@@ -1608,7 +1630,7 @@ $("checkroute").addEventListener("click",async()=>{
   finally{busy=false;$("checkroute").disabled=false}});
 setView(state.view==="map"?"map":"list");
 fillLive();renderCountries();renderMain();renderFav();syncLive();initClaude();
-initDiscover();setTab(state.tab==="lib"?"lib":"disc");
+initDiscover();{const qt=new URLSearchParams(location.search).get("tab");if(qt==="lib"||qt==="disc")state.tab=qt}setTab(state.tab==="lib"?"lib":"disc");
 /* Travelpayouts-Partner-Skript (Webseiten-Bestätigung, Affiliate-Links). Nur auf der öffentlichen Seite, nicht im Claude-Artefakt. */
 if(/^https?:$/.test(location.protocol)&&location.hostname==="cedricorth-cmyk.github.io"){
   const tp=document.createElement("script");tp.async=true;tp.setAttribute("data-cmp-ab","2");tp.src="https://emrldtp.cc/NjIxNDM2.js?t=621436";document.head.appendChild(tp);
