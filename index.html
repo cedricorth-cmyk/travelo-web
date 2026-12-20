@@ -147,6 +147,15 @@ footer{padding:0 0 40px;color:var(--muted);font-size:.85rem}
 .modes button{padding:9px 22px;font-weight:600}
 .wizard{padding:18px;margin-bottom:20px}
 .wizard h2{font-size:1.5rem}
+.picker{padding:18px;margin-bottom:20px}
+.picker h2{font-size:1.5rem}
+.moods{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin-top:12px}
+.mood{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 6px;cursor:pointer;font:inherit;font-weight:600;font-size:.88rem;color:inherit}
+.mood .em{font-size:2.2rem;line-height:1.1}
+.mood:hover{border-color:var(--sea)}
+.mood[aria-pressed="true"]{border-color:var(--sea);background:var(--sea-soft);color:var(--sea)}
+details.fine{margin-bottom:20px}
+details.fine>summary{cursor:pointer;font-weight:600;padding:10px 4px}
 .lead{color:var(--muted);margin:4px 0 14px;max-width:60ch}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
 .wgrid label{font-size:.85rem;font-weight:600;display:flex;flex-direction:column;gap:4px}
@@ -186,9 +195,17 @@ legend{padding:0;margin-bottom:6px;font-size:.85rem;font-weight:600}
   <div class="layout">
     <main>
       <div id="discover">
-        <section class="wizard card" aria-labelledby="dh">
-          <h2 id="dh">Was hast du vor?</h2>
-          <p class="lead">Sag grob, worauf du Lust hast. Die Seite macht dir Vorschläge, du musst nichts nachschlagen.</p>
+        <section class="picker card" aria-labelledby="dh">
+          <h2 id="dh">Worauf hast du Lust?</h2>
+          <p class="lead">Tipp auf ein oder mehrere Bilder, die Vorschläge erscheinen sofort darunter.</p>
+          <div class="moods" id="d-moods" role="group" aria-label="Urlaubsart"></div>
+        </section>
+        <section class="results">
+          <h2 id="d-reshead">Das passt zu dir</h2>
+          <div class="grid" id="d-results"></div>
+        </section>
+        <details class="fine"><summary>Feinabstimmen: Reisezeit, Dauer, Budget, Ziel</summary>
+        <section class="wizard card" aria-label="Feinabstimmung">
           <div class="wgrid">
             <label for="d-when">Wann?<select id="d-when"></select></label>
             <label for="d-dur">Wie lange?<select id="d-dur"></select></label>
@@ -196,19 +213,16 @@ legend{padding:0;margin-bottom:6px;font-size:.85rem;font-weight:600}
             <label for="d-dist">Anreise<select id="d-dist"></select></label>
           </div>
           <fieldset><legend>Wohin?</legend><div class="chips" id="d-cont"></div></fieldset>
-          <fieldset><legend>Was willst du erleben?</legend><div class="chips" id="d-types"></div></fieldset>
+          <fieldset hidden><legend>Was willst du erleben?</legend><div class="chips" id="d-types"></div></fieldset>
           <div class="row">
             <button class="btn primary" id="d-surprise" type="button">Überrasch mich</button>
             <button class="btn" id="d-plan" type="button">Reise für mich zusammenstellen</button>
             <button class="btn" id="d-reset" type="button">Zurücksetzen</button>
           </div>
         </section>
+        </details>
         <section id="d-surprisebox" hidden></section>
         <section id="d-tripbox" class="card" hidden></section>
-        <section class="results">
-          <h2 id="d-reshead">Das passt zu dir</h2>
-          <div class="grid" id="d-results"></div>
-        </section>
         <section class="live offers" aria-labelledby="oh">
           <h2 id="oh">Aktuelle Angebote</h2>
           <p>Claude sucht im Web nach aktuellen Flug-, Hotel- und Pauschalangeboten für deine Vorschläge. <span id="d-offerhint"></span></p>
@@ -894,6 +908,7 @@ const DISTL={kurz:"Kurzstrecke, bis ca. 4 Std. Flug",mittel:"Mittelstrecke, ca. 
 const COSTL={1:"günstig vor Ort",2:"mittleres Preisniveau vor Ort",3:"eher teuer vor Ort"};
 const SEASONS={fruehling:["Frühling (März bis Mai)",[2,3,4]],sommer:["Sommer (Juni bis August)",[5,6,7]],herbst:["Herbst (September bis November)",[8,9,10]],winter:["Winter (Dezember bis Februar)",[11,0,1]]};
 const DUR={kurz:["Kurztrip, 3 Nächte",3],woche:["Eine Woche, 7 Nächte",7],zwei:["Zwei Wochen, 14 Nächte",14],drei:["Drei Wochen, 21 Nächte",21]};
+const MOODS=[["S","🏖️","Strand"],["W","⛷️","Ski & Schnee"],["N","🥾","Wandern"],["K","🏛️","Städte & Kultur"],["R","🚗","Roadtrip"],["A","🧗","Abenteuer"],["G","🍷","Genuss"]];
 const PREF0={when:"bald",cont:"",types:[],dur:"woche",budget:0,dist:"egal"};
 let prefs=Object.assign({},PREF0,state.disc||{});
 let surprise=null,trip=null,spotSeed=0;
@@ -1096,6 +1111,12 @@ function initDiscover(){
     [["","Überall"],...CONTS.map(c=>[c,c])].forEach(([v,t])=>{
       const bt=el("button",{class:"chip",type:"button","aria-pressed":prefs.cont===v},t);
       bt.onclick=()=>{prefs.cont=v;drawChips();savePrefs()};cr.appendChild(bt)});
+    const mo=$("d-moods");mo.textContent="";
+    MOODS.forEach(([k,em,t])=>{
+      const on=prefs.types.includes(k);
+      const bt=el("button",{class:"mood",type:"button","aria-pressed":on});
+      bt.append(el("span",{class:"em","aria-hidden":"true"},em),el("span",null,t));
+      bt.onclick=()=>{prefs.types=on?prefs.types.filter(x=>x!==k):[...prefs.types,k];drawChips();savePrefs()};mo.appendChild(bt)});
     const tr=$("d-types");tr.textContent="";
     Object.keys(TYPES).forEach(k=>{
       const on=prefs.types.includes(k);
