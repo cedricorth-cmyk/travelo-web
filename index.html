@@ -121,6 +121,15 @@ aside li input{width:52px;padding:3px 6px;border:1px solid var(--line);border-ra
 aside li .mv{padding:0 4px}
 .plan{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:.92rem}
 .plan .row{margin-top:8px}
+.sav{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.sav h3{font-size:1.05rem;margin:0 0 8px}
+.sav label{display:flex;flex-direction:column;gap:3px;font-size:.82rem;font-weight:600;margin-bottom:8px}
+.sav input{padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font:inherit;font-weight:400;width:100%;box-sizing:border-box}
+.sav .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sav .res{background:var(--sea-soft);border-radius:10px;padding:10px 12px;margin-top:6px}
+.sav .big{font:600 1.5rem var(--f-head,inherit);color:var(--sea)}
+.sav .est{font-size:.8rem;color:var(--muted);margin:2px 0 8px}
+.sav progress{width:100%;height:10px;margin-top:6px}
 .share{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:.92rem}
 .share summary{cursor:pointer;font-weight:600}
 .share textarea{width:100%;min-height:84px;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:12px/1.4 ui-monospace,Menlo,monospace;resize:vertical}
@@ -291,6 +300,17 @@ legend{padding:0;margin-bottom:6px;font-size:.85rem;font-weight:600}
           <button class="btn primary" id="checkroute" type="button">Route prüfen</button>
         </div>
         <div class="routebox" id="routebox" aria-live="polite"></div>
+        <div class="sav" id="sav">
+          <h3>Sparplan für diese Reise</h3>
+          <div class="two">
+            <label for="s-people">Personen<input id="s-people" type="number" min="1" max="10" value="2"></label>
+            <label for="s-date">Reise im Monat<input id="s-date" type="month"></label>
+          </div>
+          <label for="s-goal">Wunschbudget in €<input id="s-goal" type="number" min="0" step="50" placeholder="z. B. 3000"></label>
+          <div class="est" id="s-est"></div>
+          <label for="s-have">Schon zurückgelegt in €<input id="s-have" type="number" min="0" step="50" value="0"></label>
+          <div class="res" id="s-res" aria-live="polite"></div>
+        </div>
       </div>
       <details class="share" id="share">
         <summary>Plan teilen oder importieren</summary>
@@ -814,7 +834,45 @@ function renderFav(){
   $("favempty").style.display=state.fav.length?"none":"block";
   $("plan").hidden=!state.fav.length;
   $("total").textContent=state.fav.length+" Stationen, "+planNights()+" Nächte insgesamt";
+  renderSave();
 }
+/* Sparplan */
+const EUR=n=>Math.round(n).toLocaleString("de-DE")+" €";
+function estimateTrip(){
+  const stops=state.fav.map(k=>{const [cid,n]=k.split("|");const c=DATA.find(d=>d.id===cid);const mt=c&&META[cid];if(!mt)return null;
+    const i=c.regions.findIndex(r=>r.n===n);return {cost:mt.cost,dist:i>=0?distOf(mt,i):mt.dist,nights:state.nights[k]||3}}).filter(Boolean);
+  if(!stops.length)return 0;
+  const daily={1:70,2:120,3:200},fl={kurz:200,mittel:450,lang:1000};
+  const rank={kurz:0,mittel:1,lang:2},far=stops.reduce((a,x)=>rank[x.dist]>rank[a]?x.dist:a,"kurz");
+  const pp=fl[far]+stops.reduce((a,x)=>a+x.nights*daily[x.cost],0);
+  return Math.round(pp*(+state.sav.people||1)/50)*50;
+}
+function renderSave(){
+  if(!$("sav"))return;
+  const sv=state.sav=state.sav||{people:2,date:"",goal:"",have:0};
+  $("sav").hidden=!state.fav.length;
+  $("s-people").value=sv.people;$("s-date").value=sv.date;$("s-goal").value=sv.goal;$("s-have").value=sv.have;
+  const est=estimateTrip(),e=$("s-est");e.textContent="";
+  if(est){e.append("Grobe Schätzung für deine Route: ca. "+EUR(est)+" (Flug, Unterkunft und Alltag, nur Richtwerte). ");
+    const b=el("button",{class:"btn",type:"button"},"Übernehmen");b.onclick=()=>{sv.goal=est;save();renderSave()};e.appendChild(b)}
+  const r=$("s-res");r.textContent="";
+  const goal=+sv.goal||0,have=Math.max(0,+sv.have||0);
+  if(!goal||!sv.date){r.textContent="Gib Budget und Reisemonat an, dann rechne ich dir die Monatsrate aus.";return}
+  const [y,m]=sv.date.split("-").map(Number),now=new Date();
+  const months=(y-now.getFullYear())*12+(m-1-now.getMonth());
+  if(months<1){r.textContent="Der Reisemonat liegt in der Vergangenheit oder ist schon dieser Monat. Wähle einen späteren Monat.";return}
+  const need=Math.max(0,goal-have);
+  if(!need){r.append(el("div",{class:"big"},"Geschafft"),"Das Budget ist schon zurückgelegt.");return}
+  const per=need/months;
+  r.append(el("div",null,"Noch "+months+" Monat"+(months>1?"e":"")+" bis zur Reise"),
+    el("div",{class:"big"},EUR(Math.ceil(per))+" pro Monat"),
+    el("div",null,"ca. "+EUR(Math.ceil(per*12/52))+" pro Woche, insgesamt noch "+EUR(need)));
+  const pr=el("progress",{max:String(goal),value:String(Math.min(have,goal)),"aria-label":"Gespart"});r.appendChild(pr);
+}
+["s-people","s-date","s-goal","s-have"].forEach(id=>$(id).addEventListener("change",()=>{
+  const sv=state.sav=state.sav||{};
+  sv.people=Math.max(1,Math.min(10,+$("s-people").value||1));sv.date=$("s-date").value;sv.goal=$("s-goal").value;sv.have=$("s-have").value;
+  save();renderSave()}));
 $("addform").addEventListener("submit",e=>{
   e.preventDefault();const n=$("addname").value.trim();if(!n)return;
   (state.custom[state.c]=state.custom[state.c]||[]).push({n,d:$("addnote").value.trim()});
