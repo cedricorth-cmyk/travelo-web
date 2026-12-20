@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Urlaubsecken</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0c6b7a">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="Interaktiver Reisefinder mit Empfehlungen: Man wählt Reisezeit, Kontinent, Interessen und Budget und bekommt passende Regionen, eine Überraschung und einen Reisevorschlag. Dazu eine Bibliothek mit Ländern, Weltkarte, Merkliste und Routen. Optional sucht Claude aktuelle Angebote, Flüge und Hotels. Gestaltet wie ein Reisemagazin, auch Urlaubsplaner oder Reiseinspiration genannt.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1288,6 +1291,7 @@ $("checkroute").addEventListener("click",async()=>{
 setView(state.view==="map"?"map":"list");
 fillLive();renderCountries();renderMain();renderFav();syncLive();initClaude();
 initDiscover();setTab(state.tab==="lib"?"lib":"disc");
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
 </html>
