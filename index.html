@@ -1003,6 +1003,7 @@ const DISTL={kurz:"Kurzstrecke, bis ca. 4 Std. Flug",mittel:"Mittelstrecke, ca. 
 const COSTL={1:"günstig vor Ort",2:"mittleres Preisniveau vor Ort",3:"eher teuer vor Ort"};
 const SEASONS={fruehling:["Frühling (März bis Mai)",[2,3,4]],sommer:["Sommer (Juni bis August)",[5,6,7]],herbst:["Herbst (September bis November)",[8,9,10]],winter:["Winter (Dezember bis Februar)",[11,0,1]]};
 const DUR={kurz:["Kurztrip, 3 Nächte",3],woche:["Eine Woche, 7 Nächte",7],zwei:["Zwei Wochen, 14 Nächte",14],drei:["Drei Wochen, 21 Nächte",21]};
+const HOTEL_PARTNER="";/* Optional: Partnerlink-Vorlage für Hotels, {q} wird durch Ort und Land ersetzt. Leer = neutrale Booking.com-Suche. */
 const LIVE_API="https://urlaubsecken-preise.orakel-von-kandahar.workers.dev";/* Adresse des Cloudflare-Workers, siehe worker/README.md. Leer = Flugpreise aus. */
 const AIR={it:["FLR","VRN","NAP","CTA"],pt:["FAO","OPO","LIS","FNC"],gr:["HER","JTR","ATH","CFU"],hr:["SPU","PUY","DBV","RJK"],es:["AGP","PMI","BIO","TFS"],no:["BOO","BGO","TOS","OSL"],jp:["KIX","TYO","CTS","FUK"],is:["KEF","KEF","KEF","KEF"],fr:["MRS","RNS","BIA","SXB"],at:["SZG","INN","KLU","VIE"],th:["CNX","KBV","USM","BKK"],nz:["ZQN","ZQN","AKL","CHC"],sc:["INV","INV","EDI","GLA"],mx:["CUN","OAX","TGZ","MEX"],ma:["RAK","FEZ","RAK","ESU"],si:["LJU","LJU","LJU","LJU"],ie:["ORK","SNN","NOC","DUB"],vn:["HAN","HAN","DAD","SGN"],za:["CPT","GRJ","MQP","DUR"],pe:["CUZ","AQP","JUL","PEM"],ca:["YYC","YYJ","YQB","YHZ"],tr:["IST","NAV","AYT","ADB"],id:["DPS","JOG","LBJ","KNO"],au:["SYD","CNS","AYQ","HBA"],us:["LAS","SFO","NYC","MIA"],cr:["SJO","LIR","SJO","SJO"],tz:["JRO","ZNZ","JRO","JRO"],lk:["CMB","CMB","CMB","CMB"],ch:["ZRH","GVA","ZRH","LUG"]};
 const AIRPORTS=[["FRA","Frankfurt"],["MUC","München"],["BER","Berlin"],["HAM","Hamburg"],["DUS","Düsseldorf"],["CGN","Köln/Bonn"],["STR","Stuttgart"],["HAJ","Hannover"],["NUE","Nürnberg"],["LEJ","Leipzig/Halle"],["DRS","Dresden"],["BRE","Bremen"],["DTM","Dortmund"],["FMM","Memmingen"],["NRN","Weeze"],["PAD","Paderborn"],["FKB","Karlsruhe/Baden-Baden"],["HHN","Frankfurt-Hahn"],["SCN","Saarbrücken"],["ERF","Erfurt"],["FDH","Friedrichshafen"],["VIE","Wien"],["SZG","Salzburg"],["INN","Innsbruck"],["GRZ","Graz"],["LNZ","Linz"],["KLU","Klagenfurt"],["ZRH","Zürich"],["GVA","Genf"],["BSL","Basel"],["BRN","Bern"],["AMS","Amsterdam"],["BRU","Brüssel"],["LUX","Luxemburg"],["CPH","Kopenhagen"],["PRG","Prag"]];
@@ -1081,8 +1082,17 @@ function regionCard(x,big){
   body.append(why);
   if(LIVE_API)body.appendChild(weatherLine(c,x));
   if(LIVE_API&&AIR[c.id]&&AIR[c.id][x.i])body.appendChild(priceBox(c,x));
-  body.appendChild(actionsFor(c,x.r.n,x.i,false,true));
+  const acts=actionsFor(c,x.r.n,x.i,false,true);
+  acts.appendChild(el("a",{class:"btn",href:hotelUrl(c,x.r.n,travelMonth(x)),target:"_blank",rel:HOTEL_PARTNER?"noopener sponsored":"noopener"},"Hotels"));
+  body.appendChild(acts);
   card.append(art,body);return card;
+}
+function hotelUrl(c,name,month){
+  const q=encodeURIComponent(name+", "+c.name);
+  if(HOTEL_PARTNER)return HOTEL_PARTNER.replace("{q}",q);
+  let u="https://www.booking.com/searchresults.de.html?ss="+q;
+  if(/^\d{4}-\d{2}$/.test(month||""))u+="&checkin="+month+"-12&checkout="+month+"-19&group_adults=2&no_rooms=1";
+  return u;
 }
 const airLabel=([c,n])=>n+" ("+c+")";
 function airName(code){const a=AIRPORTS.find(x=>x[0]===code);return a?a[1]:code}
