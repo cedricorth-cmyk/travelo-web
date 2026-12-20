@@ -1334,6 +1334,10 @@ $("checkroute").addEventListener("click",async()=>{
 setView(state.view==="map"?"map":"list");
 fillLive();renderCountries();renderMain();renderFav();syncLive();initClaude();
 initDiscover();setTab(state.tab==="lib"?"lib":"disc");
+/* Travelpayouts-Partner-Skript (Webseiten-Bestätigung, Affiliate-Links). Nur auf der öffentlichen Seite, nicht im Claude-Artefakt. */
+if(/^https?:$/.test(location.protocol)&&location.hostname==="cedricorth-cmyk.github.io"){
+  const tp=document.createElement("script");tp.async=true;tp.setAttribute("data-cmp-ab","2");tp.src="https://emrldtp.cc/NjIxNDM2.js?t=621436";document.head.appendChild(tp);
+}
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
