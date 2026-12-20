@@ -544,7 +544,7 @@ const DATA = [
    {n:"Bali und Lombok",t:"Mai–Sept",d:"Reisterrassen, Tempel, Surfstrände und die Gili-Inseln."},
    {n:"Java",t:"Mai–Sept",d:"Borobudur, Prambanan, Vulkan Bromo und Yogyakarta."},
    {n:"Komodo und Flores",t:"Mai–Sept",d:"Komodowarane, Schnorcheln und Kraterseen von Kelimutu."},
-   {n:"Sumatra",t:"Mai–Sept",d:"Orang-Utans im Regenwald und der große Toba-See."}],
+   {n:"Sumatra",t:"Juni–Aug",d:"Orang-Utans im Regenwald und der große Toba-See."}],
   more:[["Nusa Penida","Steilklippen und Mantarochen"],["Gili-Inseln","Autofreie Inseln zum Tauchen"],["Sidemen","Ruhiges Tal im Osten von Bali"],["Raja Ampat","Weltklasse-Riffe im Osten"],["Tana Toraja","Felsgräber und Dörfer auf Sulawesi"]]},
  {id:"au",name:"Australien",hue:25,desc:"Riesig und vielfältig. Die Jahreszeiten sind umgekehrt: Sommer ist Dezember bis Februar.",
   regions:[
@@ -565,7 +565,7 @@ const DATA = [
    {n:"Arenal und Monteverde",t:"Dez–April",d:"Vulkan, Nebelwald, Hängebrücken und heiße Quellen."},
    {n:"Nicoya-Halbinsel",t:"Dez–April",d:"Surfen, Yoga und weite Pazifikstrände."},
    {n:"Manuel Antonio",t:"Dez–April",d:"Nationalpark mit Faultieren, Affen und Traumstränden."},
-   {n:"Karibikküste, Tortuguero",t:"Feb–April, Sept–Okt",d:"Kanäle, Meeresschildkröten und Dschungel."}],
+   {n:"Karibikküste, Tortuguero",t:"Feb–April",d:"Kanäle, Meeresschildkröten und Dschungel."}],
   more:[["Corcovado","Artenreichster Regenwald Mittelamerikas"],["Santa Teresa","Surferort mit entspannter Stimmung"],["Rincón de la Vieja","Vulkan, Wasserfälle und Schlammquellen"],["Cerro Chirripó","Höchster Gipfel des Landes"],["Cahuita","Karibischer Ort mit Korallenriff"]]},
  {id:"tz",name:"Tansania",hue:40,desc:"Safari, Sansibar und der höchste Berg Afrikas. Trockenzeit von Juni bis Oktober ist die beste Zeit für Tiere.",
   regions:[
@@ -689,7 +689,7 @@ const DATA = [
  {id:"in",name:"Indien",hue:20,desc:"Paläste, Tempel, Strände und Himalaya. Von Oktober bis März ist es im Norden und Süden angenehm.",
   regions:[
    {n:"Rajasthan, Jaipur und Udaipur",t:"Okt–März",d:"Paläste, Forts und Märkte in der Wüstenregion."},
-   {n:"Kerala",t:"Okt–Feb",d:"Hausboote in den Backwaters, Teeplantagen und Gewürze."},
+   {n:"Kerala",t:"Nov–Feb",d:"Hausboote in den Backwaters, Teeplantagen und Gewürze."},
    {n:"Goa",t:"Nov–Feb",d:"Strände, portugiesische Kirchen und Nachtmärkte."},
    {n:"Ladakh",t:"Juni–Sept",d:"Klöster, Hochgebirgsseen und Pässe im Himalaya."}],
   more:[["Agra","Taj Mahal bei Sonnenaufgang"],["Varanasi","Heilige Stadt am Ganges"],["Hampi","Tempelruinen zwischen Felsen"],["Darjeeling","Teeberge mit Blick auf den Kanchenjunga"],["Munnar","Teehügel in den Western Ghats"]]},
@@ -697,7 +697,7 @@ const DATA = [
   regions:[
    {n:"Palawan, El Nido",t:"Nov–Mai",d:"Kalksteinfelsen, Lagunen und Inselhopping."},
    {n:"Cebu und Bohol",t:"Dez–Mai",d:"Wasserfälle, Schokoladenhügel und Tauchen mit Walhaien."},
-   {n:"Siargao",t:"Sept–Nov",d:"Surfinsel mit Palmen und Naturpools."},
+   {n:"Siargao",t:"April–Nov",d:"Surfinsel mit Palmen und Naturpools."},
    {n:"Luzon, Banaue",t:"Dez–April",d:"Reisterrassen im Hochland und Bergdörfer."}],
   more:[["Coron","Wracktauchen und Seen"],["Boracay","Weißer Strand und Partys"],["Siquijor","Ruhige Insel mit Wasserfällen"],["Mayon-Vulkan","Perfekter Kegel in Albay"],["Vigan","Spanische Kolonialgassen"]]}
 ];
@@ -1267,10 +1267,10 @@ function fetchClimate(c,i){
 }
 function wxText(j,mi){
   const t=j.temp[mi],r=j.rain[mi];
-  return "Wetter im "+MONTHS[mi]+": im Schnitt "+Math.round(t)+" °C, ca. "+r+" mm Regen ("+(r<40?"eher trocken":r<110?"gemischt":"eher regnerisch")+")";
+  return "Wetter im "+MONTHS[mi]+": ca. "+Math.round(t)+" °C im Schnitt, ca. "+r+" mm Regen ("+(r<40?"eher trocken":r<110?"gemischt":"eher regnerisch")+")";
 }
 function weatherLine(c,x){
-  const d=el("div",{class:"wx",title:"Quelle: NASA POWER, Klimamittel 2001 bis 2025"});
+  const d=el("div",{class:"wx",title:"Quelle: NASA POWER, Klimamittel 2001 bis 2025. Grobe Näherung für ein Gebiet von etwa 50 km, in Bergen und an Küsten können die Werte abweichen."});
   const mi=+travelMonth(x).slice(5)-1;d.textContent="Wetter wird geladen …";
   fetchClimate(c,x.i).then(j=>{if(j&&j.temp&&j.rain)d.textContent=wxText(j,mi);else d.remove()});
   return d;
